@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -91,7 +91,7 @@
         <!-- QR Code + Copy Link Box -->
         <div class="flex flex-col items-center gap-3 pt-1">
           <div class="neo-card p-3.5 bg-white flex flex-col items-center">
-            <canvas id="roomQrCanvas" width="164" height="164" class="rounded-lg block"></canvas>
+            <div id="roomQrContainer" class="w-[164px] h-[164px] rounded-lg overflow-hidden flex items-center justify-center bg-white"></div>
             <span class="mt-1.5 text-[11px] font-bold text-[#5C504A]" data-i18n="qr_hint">Quét QR để vào phòng cùng hội bạn</span>
           </div>
 

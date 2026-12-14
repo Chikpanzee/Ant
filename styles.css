@@ -102,15 +102,15 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Fruit Ninja Slash Animation */
+    /* Fruit Ninja Katana Slash Animation */
     .dish-slash-card {
       position: relative;
       overflow: hidden;
-      transition: transform 0.18s ease, filter 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.18s ease, filter 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
     }
     .dish-slash-card.slashed {
-      background-color: #E5E1D8;
-      opacity: 0.72;
+      background-color: #E7E2D7;
+      opacity: 0.78;
     }
     .dish-slash-card.slashed .dish-title {
       text-decoration: line-through;
@@ -119,61 +119,125 @@
       color: #6B5E58;
     }
     .dish-slash-card.slashed img {
-      filter: grayscale(85%) contrast(0.9);
+      filter: grayscale(92%) contrast(1.15) brightness(0.85);
+      transform: scale(0.96);
+      transition: filter 0.25s ease, transform 0.25s ease;
     }
     .dish-slash-card.shake {
-      animation: cardShake 0.32s cubic-bezier(.36,.07,.19,.97) both;
+      animation: katanaRecoil 0.36s cubic-bezier(.36,.07,.19,.97) both;
     }
-    @keyframes cardShake {
-      0%, 100% { transform: translateX(0) rotate(0deg); }
-      20% { transform: translateX(-7px) rotate(-1.8deg); }
-      45% { transform: translateX(7px) rotate(1.8deg); }
-      70% { transform: translateX(-4px) rotate(-0.8deg); }
-      85% { transform: translateX(3px) rotate(0.5deg); }
+    @keyframes katanaRecoil {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      15% { transform: translate(-9px, -2px) rotate(-2.2deg) scale(1.02); }
+      38% { transform: translate(8px, 2px) rotate(2deg) scale(0.98); }
+      62% { transform: translate(-5px, -1px) rotate(-1deg); }
+      82% { transform: translate(3px, 1px) rotate(0.5deg); }
     }
 
+    /* Impact Flash Overlay */
+    .slash-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.92) 0%, rgba(255,210,63,0.45) 45%, rgba(217,43,58,0.28) 100%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 18;
+    }
+    .dish-slash-card.slashing .slash-flash {
+      animation: slashFlash 0.34s ease-out forwards;
+    }
+    @keyframes slashFlash {
+      0% { opacity: 0.95; }
+      40% { opacity: 0.45; }
+      100% { opacity: 0; }
+    }
+
+    /* Katana Blade Sweep (-13deg glowing white-core + red/gold aura) */
     .slash-blade {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 25;
+      overflow: hidden;
     }
     .slash-blade::after {
       content: '';
       position: absolute;
       top: 50%;
-      left: -15%;
-      width: 130%;
-      height: 6px;
-      background: linear-gradient(90deg, transparent 0%, #FFF 25%, var(--primary) 50%, #FFD23F 75%, transparent 100%);
-      box-shadow: 0 0 14px var(--primary), 0 0 6px #FFF;
-      transform: translateY(-50%) rotate(-14deg) scaleX(0);
+      left: -20%;
+      width: 140%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 210, 63, 0.9) 18%,
+        #FFFFFF 48%,
+        #FFFFFF 68%,
+        rgba(217, 43, 58, 0.95) 88%,
+        transparent 100%);
+      box-shadow:
+        0 0 18px 4px #FFFFFF,
+        0 0 28px 6px var(--primary),
+        0 0 40px 8px var(--highlight);
+      transform: translateY(-50%) rotate(-13deg) scaleX(0);
       transform-origin: left center;
       opacity: 0;
     }
     .dish-slash-card.slashing .slash-blade::after {
-      animation: bladeSweep 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: bladeSweep 0.36s cubic-bezier(0.12, 0.9, 0.2, 1) forwards;
     }
     @keyframes bladeSweep {
-      0% { transform: translateY(-50%) rotate(-14deg) scaleX(0); opacity: 1; }
-      55% { transform: translateY(-50%) rotate(-14deg) scaleX(1); opacity: 1; }
-      100% { transform: translateY(-50%) rotate(-14deg) scaleX(1); opacity: 0; }
+      0% { transform: translateY(-50%) rotate(-13deg) scaleX(0); opacity: 1; }
+      45% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 1; }
+      100% { transform: translateY(-50%) rotate(-13deg) scaleX(1.05); opacity: 0; }
     }
+
+    /* Sharp Tapered Katana Scar (replaces old dashed line) */
     .slash-scar {
       position: absolute;
       top: 50%;
-      left: -5%;
-      width: 110%;
-      height: 4px;
-      background: repeating-linear-gradient(90deg, var(--primary), var(--primary) 12px, transparent 12px, transparent 16px);
-      transform: translateY(-50%) rotate(-10deg);
+      left: -6%;
+      width: 112%;
+      height: 5px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(217, 43, 58, 0.92) 12%,
+        #D92B3A 50%,
+        rgba(217, 43, 58, 0.92) 88%,
+        transparent 100%);
+      clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
+      filter: drop-shadow(0 1px 2px rgba(34, 24, 20, 0.45));
+      transform: translateY(-50%) rotate(-13deg);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
-      z-index: 10;
+      transition: opacity 0.22s ease;
+      z-index: 12;
     }
     .dish-slash-card.slashed .slash-scar {
-      opacity: 0.85;
+      opacity: 0.92;
+    }
+
+    /* 14 Spark Particles */
+    .slash-spark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 30;
+      animation: sparkBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.1);
+        opacity: 0;
+      }
     }
 
     /* Jumpscare Pop-up Animation */

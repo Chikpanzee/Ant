@@ -357,28 +357,50 @@
     }
 
     function drawRoomQR(text) {
-      const canvas = document.getElementById('roomQrCanvas');
-      if (!canvas) return;
-      if (typeof QRCode !== 'undefined' && typeof QRCode.toCanvas === 'function') {
-        QRCode.toCanvas(canvas, text, {
-          width: 164,
-          margin: 1,
-          errorCorrectionLevel: 'M',
-          color: { dark: '#221814', light: '#FFFFFF' }
-        }, (err) => {
-          if (err) console.warn('QR render error:', err);
-        });
-        return;
+      const container = document.getElementById('roomQrContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      // Layer 1: Client-side QRCode.js (instant, works offline)
+      if (typeof QRCode !== 'undefined') {
+        try {
+          new QRCode(container, {
+            text: text,
+            width: 164,
+            height: 164,
+            colorDark: '#221814',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : 0
+          });
+          const el = container.querySelector('img, canvas');
+          if (el) {
+            el.style.width = '164px';
+            el.style.height = '164px';
+            el.style.display = 'block';
+            return;
+          }
+        } catch (e) {
+          console.warn('QRCode.js render failed, falling back to API:', e);
+        }
       }
-      // Offline fallback
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#221814';
-      ctx.font = '800 12px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(state.roomCode, canvas.width / 2, canvas.height / 2);
+
+      // Layer 2 & 3: Direct scannable QR image APIs (qrserver -> quickchart)
+      const img = document.createElement('img');
+      img.id = 'roomQrImg';
+      img.alt = 'Room QR Code';
+      img.width = 164;
+      img.height = 164;
+      img.className = 'w-[164px] h-[164px] block rounded-lg';
+      img.referrerPolicy = 'no-referrer';
+      const encoded = encodeURIComponent(text);
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&color=221814&bgcolor=ffffff&data=${encoded}`;
+      img.onerror = () => {
+        if (!img.dataset.qrFb) {
+          img.dataset.qrFb = '1';
+          img.src = `https://quickchart.io/qr?size=200&margin=2&dark=221814&light=ffffff&text=${encoded}`;
+        }
+      };
+      container.appendChild(img);
     }
 
     // =========================================================================
@@ -1070,6 +1092,27 @@
       state.mySlashedIds = new Set();
     }
 
+    function spawnSlashSparks(card) {
+      const colors = ['#FFFFFF', '#FFD23F', '#F26E38', '#D92B3A'];
+      for (let i = 0; i < 14; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'slash-spark';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.45;
+        const dist = 36 + Math.random() * 72;
+        const sx = Math.round(Math.cos(angle) * dist) + 'px';
+        const sy = Math.round(Math.sin(angle) * dist) + 'px';
+        const size = (4 + Math.random() * 5).toFixed(1) + 'px';
+        spark.style.setProperty('--sx', sx);
+        spark.style.setProperty('--sy', sy);
+        spark.style.width = size;
+        spark.style.height = size;
+        spark.style.background = colors[i % colors.length];
+        spark.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        card.appendChild(spark);
+        setTimeout(() => spark.remove(), 500);
+      }
+    }
+
     // --- SCREEN 5: FRUIT NINJA SLASH ARENA ---
     function renderScreen5() {
       document.getElementById('slashCountBadge').textContent = `${state.mySlashedIds.size} ⚔️`;
@@ -1081,6 +1124,7 @@
         const card = document.createElement('div');
         card.className = `neo-card-sm dish-slash-card p-2.5 flex items-center gap-3 bg-[#FAF6EC] ${isSlashed ? 'slashed' : ''}`;
         card.innerHTML = `
+          <div class="slash-flash"></div>
           <div class="slash-blade"></div>
           <div class="slash-scar"></div>
           <img src="${dish.img}" alt="${dishName(dish)}" class="w-20 h-16 rounded-xl object-cover border-2 border-[#221814] shrink-0" />
@@ -1106,7 +1150,8 @@
             playSound('slash');
             state.mySlashedIds.add(dish.id);
             trackEvent('slash_dish', { dish: dish.vi });
-            // Trigger Fruit Ninja slash animation before re-render
+            // Trigger Fruit Ninja katana slash + 14 spark particles before re-render
+            spawnSlashSparks(card);
             card.classList.add('slashing', 'shake', 'slashed');
             btn.textContent = state.lang === 'vi' ? 'Hoàn tác' : 'Undo';
             btn.className = 'neo-btn px-3.5 py-2 text-xs shrink-0 bg-[#FAF6EC] text-[#221814]';
@@ -1114,7 +1159,7 @@
             setTimeout(() => {
               card.classList.remove('slashing', 'shake');
               renderScreen5();
-            }, 380);
+            }, 460);
           } else {
             playSound('pop');
             state.mySlashedIds.delete(dish.id);
