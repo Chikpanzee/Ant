@@ -356,35 +356,14 @@
       return `https://ant-eat.app/?room=${encodeURIComponent(state.roomCode)}`;
     }
 
+    let lastRenderedQrText = '';
     function drawRoomQR(text) {
       const container = document.getElementById('roomQrContainer');
       if (!container) return;
+      if (lastRenderedQrText === text && container.children.length > 0) return;
+      lastRenderedQrText = text;
       container.innerHTML = '';
 
-      // Layer 1: Client-side QRCode.js (instant, works offline)
-      if (typeof QRCode !== 'undefined') {
-        try {
-          new QRCode(container, {
-            text: text,
-            width: 164,
-            height: 164,
-            colorDark: '#221814',
-            colorLight: '#FFFFFF',
-            correctLevel: QRCode.CorrectLevel ? QRCode.CorrectLevel.M : 0
-          });
-          const el = container.querySelector('img, canvas');
-          if (el) {
-            el.style.width = '164px';
-            el.style.height = '164px';
-            el.style.display = 'block';
-            return;
-          }
-        } catch (e) {
-          console.warn('QRCode.js render failed, falling back to API:', e);
-        }
-      }
-
-      // Layer 2 & 3: Direct scannable QR image APIs (qrserver -> quickchart)
       const img = document.createElement('img');
       img.id = 'roomQrImg';
       img.alt = 'Room QR Code';
@@ -393,11 +372,11 @@
       img.className = 'w-[164px] h-[164px] block rounded-lg';
       img.referrerPolicy = 'no-referrer';
       const encoded = encodeURIComponent(text);
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&color=221814&bgcolor=ffffff&data=${encoded}`;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&color=221814&bgcolor=ffffff&data=${encoded}`;
       img.onerror = () => {
         if (!img.dataset.qrFb) {
           img.dataset.qrFb = '1';
-          img.src = `https://quickchart.io/qr?size=200&margin=2&dark=221814&light=ffffff&text=${encoded}`;
+          img.src = `https://quickchart.io/qr?size=220&margin=2&dark=221814&light=ffffff&text=${encoded}`;
         }
       };
       container.appendChild(img);
