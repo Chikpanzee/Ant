@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ăn't — Gamify what you get to eat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-theme="brioche">
+
+  <div class="phone-shell" id="appShell">
+    <!-- Top Utility Bar -->
+    <header class="sticky top-0 z-40 px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5" style="background: rgba(228, 241, 195, 0.94); backdrop-filter: blur(8px); border-bottom: 2.5px solid var(--ink);">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="rerollNameBtn" type="button" title="Đổi tên foodie ngẫu nhiên" class="neo-pill px-2.5 py-1 text-xs flex items-center gap-1 truncate max-w-[165px]" style="background: var(--highlight); color: var(--ink);">
+          <span id="userAvatarEmoji">🍜</span>
+          <span id="userNicknameLabel" class="truncate">Phở Tái Lăn</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="soundToggleBtn" type="button" aria-label="Sound" class="neo-pill w-8 h-8 flex items-center justify-center bg-[#FAF6EC] text-xs">
+          🔊
+        </button>
+        <button id="langToggleBtn" type="button" class="neo-pill px-2.5 py-1 text-xs bg-[#FAF6EC] font-black tracking-tight">
+          VI / EN
+        </button>
+        <button id="mvpDrawerBtn" type="button" class="neo-pill px-2.5 py-1 text-xs font-black flex items-center gap-1 text-white" style="background: var(--ink);">
+          <span>📊</span>
+          <span>MVP</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Step Progress Strip -->
+    <div class="px-4 pt-2 pb-1 flex items-center gap-1" id="stepProgressStrip" aria-label="Progress">
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#221814]" data-step-dot="1"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="2"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="3"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="4"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="5"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="6"></div>
+      <div class="h-2 flex-1 rounded-full border border-[#221814] bg-[#FAF6EC]" data-step-dot="7"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 1: LOBBY / ROOM JOIN                            -->
+    <!-- ========================================================= -->
+    <section id="screen-1" class="screen-container active px-4 pb-6 pt-2 justify-between gap-4">
+      <div class="space-y-4">
+        <!-- Brand Hero Banner (matches Screenshot 1) -->
+        <div class="neo-card overflow-hidden">
+          <div class="h-3.5 brand-gradient"></div>
+          <div class="p-5 pb-4 bg-[#FAF6EC]">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h1 class="text-5xl font-black tracking-tight leading-none" style="color: var(--ink);">Ăn't</h1>
+                <p class="mt-1.5 text-sm font-extrabold tracking-tight" style="color: var(--primary);" data-i18n="hook">Gamify what you get to eat</p>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="neo-pill px-2.5 py-1 text-[11px] bg-[#FFD23F]" id="roomCodeBadge">ROOM #ANT88</span>
+                <button id="realtimeStatusBadge" type="button" class="neo-pill px-2 py-0.5 text-[10px] bg-white hover:bg-[#E4F1C3] cursor-pointer">🟡 Connecting...</button>
+              </div>
+            </div>
+            <p class="mt-2.5 text-xs font-medium text-[#4A3F3A] leading-relaxed" data-i18n="s1_sub">
+              Hết cảnh "ăn gì cũng được" — cả nhóm tự lọc dị ứng, thả món rồi chém loại trừ để tìm chân ái trong 60 giây!
+            </p>
+          </div>
+          <div class="h-2.5 brand-gradient"></div>
+        </div>
+
+        <!-- Participant Counter & Foodie Badges -->
+        <div class="text-center space-y-2.5">
+          <div class="flex items-center justify-center gap-2">
+            <h2 class="text-lg font-black" id="participantCountHeading">Đã có 4 người tham gia</h2>
+            <button id="simJoinBtn" type="button" class="neo-pill px-2 py-0.5 text-[11px] bg-[#FAF6EC] hover:bg-[#FFD23F]" data-i18n="sim_join">+ Thêm bạn</button>
+          </div>
+          <div id="participantPills" class="flex flex-wrap justify-center gap-2 px-1">
+            <!-- Dynamically rendered foodie pills -->
+          </div>
+        </div>
+
+        <!-- QR Code + Copy Link Box -->
+        <div class="flex flex-col items-center gap-3 pt-1">
+          <div class="neo-card p-3.5 bg-white flex flex-col items-center">
+            <canvas id="roomQrCanvas" width="164" height="164" class="rounded-lg block"></canvas>
+            <span class="mt-1.5 text-[11px] font-bold text-[#5C504A]" data-i18n="qr_hint">Quét QR để vào phòng cùng hội bạn</span>
+          </div>
+
+          <button id="copyRoomLinkBtn" type="button" class="neo-btn w-full py-3 px-4 flex items-center justify-between gap-2 text-sm" style="background: var(--highlight); color: var(--ink);">
+            <span id="roomLinkText" class="truncate font-extrabold">https://ant-eat.app/room/ANT88</span>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-black bg-[#221814] text-white" data-i18n="copy_btn">Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <div class="pt-2">
+        <button id="startRoomBtn" type="button" class="neo-btn w-full py-3.5 text-base text-white flex items-center justify-center gap-2" style="background: var(--accent);">
+          <span data-i18n="s1_start">Đủ người rồi — Bắt đầu!</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 2: ALLERGIES DROPDOWN + OTHER + NOTES           -->
+    <!-- ========================================================= -->
+    <section id="screen-2" class="screen-container px-4 pb-6 pt-2 justify-between gap-4">
+      <div class="space-y-4">
+        <!-- Allergies Dropdown Card -->
+        <div class="neo-card p-4 space-y-3">
+          <div>
+            <h2 class="text-lg font-black leading-snug" data-i18n="s2_title">Bạn có dị ứng hoặc không ăn được gì không?</h2>
+            <p class="text-xs font-medium text-[#5C504A] mt-0.5" data-i18n="s2_desc">Hệ thống sẽ tự động loại bỏ các món chứa thành phần bạn chọn ở bước gợi ý.</p>
+          </div>
+
+          <!-- Dropdown Trigger -->
+          <div class="relative">
+            <button id="allergyDropdownTrigger" type="button" class="w-full neo-card-sm px-3.5 py-3 flex items-center justify-between text-left bg-white">
+              <span id="allergyDropdownLabel" class="text-sm font-bold text-[#4A3F3A] truncate" data-i18n="s2_dropdown_placeholder">Chọn dị ứng / món kiêng (Dropdown)...</span>
+              <span id="allergyDropdownChevron" class="font-black text-sm transition-transform">▼</span>
+            </button>
+
+            <!-- Dropdown Menu Panel -->
+            <div id="allergyDropdownMenu" class="mt-2 neo-card-sm bg-white p-3 space-y-2 max-h-60 overflow-y-auto">
+              <div id="allergyOptionsGrid" class="grid grid-cols-2 gap-2">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- "Khác / Other" custom fill inside dropdown -->
+              <div class="pt-2 border-t-2 border-dashed border-[#221814]/20">
+                <label class="flex items-center gap-2 text-xs font-extrabold cursor-pointer select-none mb-1.5">
+                  <input type="checkbox" id="otherAllergyCheck" class="w-4 h-4 accent-[#D92B3A]" />
+                  <span data-i18n="s2_other_label">Khác (tự nhập nếu menu không có)</span>
+                </label>
+                <div id="otherAllergyInputWrap" class="hidden flex gap-1.5">
+                  <input id="otherAllergyInput" type="text" class="flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="VD: Hành lá, rau mùi, mè..." />
+                  <button id="addOtherAllergyBtn" type="button" class="px-3 py-1.5 text-xs font-black rounded-lg border-2 border-[#221814] bg-[#FFD23F]">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Allergy Tags -->
+          <div id="selectedAllergyTags" class="flex flex-wrap gap-1.5 min-h-[24px]"></div>
+        </div>
+
+        <!-- Notes Card (Gold highlight card matching Screenshot 1) -->
+        <div class="neo-card p-4 space-y-2" style="background: var(--highlight);">
+          <label for="dietaryNotesInput" class="block text-base font-black" data-i18n="s2_notes_title">Ghi chú thêm cho cả nhóm</label>
+          <textarea id="dietaryNotesInput" rows="3" class="w-full p-3 text-sm font-semibold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none resize-none" placeholder="VD: Hôm nay thèm đồ nước, không ăn hành, ngân sách dưới 80k/người..."></textarea>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="flex gap-3 pt-2">
+        <button id="s2BackBtn" type="button" class="neo-btn px-5 py-3.5 text-sm bg-[#FAF6EC]" data-i18n="back">Quay lại</button>
+        <button id="s2NextBtn" type="button" class="neo-btn flex-1 py-3.5 text-sm text-white" style="background: var(--accent);">
+          <span id="s2NextBtnLabel" data-i18n="s2_next_skip">Đi tiếp / Không chọn</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 3: SUGGESTIONS + CUSTOM DISH + TOP LIST DROPDOWN-->
+    <!-- ========================================================= -->
+    <section id="screen-3" class="screen-container px-4 pb-6 pt-2 justify-between gap-3">
+      <div class="space-y-3.5">
+        <!-- TOP OF PAGE: Dropdown menu showing dishes user added to list -->
+        <div class="relative z-30">
+          <button id="myListDropdownBtn" type="button" class="neo-btn w-full px-3.5 py-2.5 flex items-center justify-between text-sm" style="background: var(--highlight); color: var(--ink);">
+            <span class="flex items-center gap-2 font-black">
+              <span>🍽️</span>
+              <span id="myListCountLabel">Món bạn đã thêm (0)</span>
+            </span>
+            <span id="myListChevron" class="text-xs font-black transition-transform">▼</span>
+          </button>
+          <div id="myListDropdownPanel" class="hidden mt-1.5 neo-card-sm bg-white p-2.5 space-y-2 max-h-52 overflow-y-auto">
+            <!-- Rendered added dishes -->
+          </div>
+        </div>
+
+        <!-- FIRST SECTION: Suggestions filtered by Page 2 conditions -->
+        <div class="neo-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-black" data-i18n="s3_suggestions">Gợi ý cho bạn</h2>
+            <span id="filterStatusBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-[#221814] bg-[#E4F1C3]">
+              An toàn 100%
+            </span>
+          </div>
+          <div id="suggestedDishesGrid" class="grid grid-cols-2 gap-2.5">
+            <!-- Rendered accurate-photo suggestion cards -->
+          </div>
+        </div>
+
+        <!-- SECOND SECTION: Custom Dish Proposal with Auto-Image or File Upload -->
+        <div class="neo-card p-3.5 space-y-2.5">
+          <h3 class="text-sm font-black" data-i18n="s3_custom_title">Tự đề xuất món bạn thèm</h3>
+          <div class="flex gap-2.5 items-stretch">
+            <!-- Auto-matched / uploaded preview image -->
+            <div class="w-24 h-20 shrink-0 rounded-xl border-2 border-[#221814] overflow-hidden bg-[#E4F1C3] relative">
+              <img id="customDishPreviewImg" src="" alt="Preview" class="w-full h-full object-cover" />
+              <span id="customImgTag" class="absolute bottom-0.5 right-0.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-[#221814]/85 text-white">Auto</span>
+            </div>
+            <div class="flex-1 flex flex-col justify-between gap-1.5">
+              <input id="customDishNameInput" type="text" class="w-full px-3 py-2 text-xs font-bold rounded-xl border-2 border-[#221814] bg-white focus:outline-none" placeholder="Nhập tên món (VD: Bún bò, Gà rán, Lẩu...)" />
+              <div class="flex gap-1.5">
+                <label class="flex-1 cursor-pointer text-center py-1.5 px-2 text-[11px] font-extrabold rounded-lg border-2 border-[#221814] bg-[#FAF6EC] hover:bg-[#FFD23F] truncate">
+                  <span data-i18n="s3_upload_img">📷 Tự tải ảnh</span>
+                  <input id="customDishFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="addCustomDishBtn" type="button" class="px-3.5 py-1.5 text-xs font-black rounded-lg border-2 border-[#221814] bg-[#FFD23F] hover:brightness-95">
+                  + <span data-i18n="add">Thêm</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] font-semibold text-[#5C504A]" data-i18n="s3_auto_hint">
+            *Hệ thống tự khớp ảnh thật chuẩn món theo từ khóa hoặc dùng ảnh bạn tải lên.
+          </p>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="flex gap-3 pt-1">
+        <button id="s3BackBtn" type="button" class="neo-btn px-5 py-3.5 text-sm bg-[#FAF6EC]" data-i18n="back">Quay lại</button>
+        <button id="s3NextBtn" type="button" class="neo-btn flex-1 py-3.5 text-sm text-white" style="background: var(--accent);" data-i18n="s3_done">
+          Xong — Đi tiếp ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 4: WAITING SCREEN (ADDING DISHES)               -->
+    <!-- ========================================================= -->
+    <section id="screen-4" class="screen-container px-5 pb-8 pt-6 justify-center items-center text-center gap-5">
+      <div class="neo-card p-6 w-full flex flex-col items-center gap-4">
+        <div class="w-44 h-44 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#221814]/30 bg-[#E4F1C3]/60">
+          <img id="waitGif1" src="./assets/chimpanzee.gif" alt="Chickpanzee dancing" class="w-40 h-40 object-contain" />
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-2xl font-black" id="s4CounterText">1 / 4 người đã thêm món</h2>
+          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s4_sub">Chờ hội bạn chốt món xíu nbooo... Tự động qua vòng chém khi đủ người!</p>
+        </div>
+        <div class="w-full h-4 rounded-full border-2 border-[#221814] bg-white overflow-hidden">
+          <div id="s4ProgressBar" class="h-full brand-gradient transition-all duration-500" style="width: 25%;"></div>
+        </div>
+        <div id="s4MemberStatus" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
+        <button id="s4FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-1.5 text-xs bg-[#FFD23F]" data-i18n="skip_wait">
+          ⚡ Đủ người ngay (Demo)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 5: FRUIT NINJA SLASH ARENA                      -->
+    <!-- ========================================================= -->
+    <section id="screen-5" class="screen-container px-4 pb-6 pt-2 justify-between gap-3">
+      <div class="space-y-3">
+        <div class="neo-card p-3.5 flex items-center justify-between gap-2" style="background: var(--highlight);">
+          <div>
+            <h2 class="text-base font-black flex items-center gap-1.5">
+              <span>⚔️</span>
+              <span data-i18n="s5_title">Chém món bạn KHÔNG thích!</span>
+            </h2>
+            <p class="text-[11px] font-bold text-[#3D312B]" data-i18n="s5_desc">Món nào bị chém nhiều nhất sẽ tụt HP. Chừa lại ít nhất 1 món nhé!</p>
+          </div>
+          <span id="slashCountBadge" class="neo-pill px-2.5 py-1 text-xs bg-white shrink-0">0 ⚔️</span>
+        </div>
+
+        <div id="slashArenaList" class="space-y-2.5">
+          <!-- Rendered slashable dish cards -->
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button id="s5DoneBtn" type="button" class="neo-btn w-full py-3.5 text-base text-white flex items-center justify-center gap-2" style="background: var(--primary);">
+          <span data-i18n="s5_done">Chốt món (Done)</span>
+          <span>⚔️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 6: WAITING SCREEN (SLASHING)                    -->
+    <!-- ========================================================= -->
+    <section id="screen-6" class="screen-container px-5 pb-8 pt-6 justify-center items-center text-center gap-5">
+      <div class="neo-card p-6 w-full flex flex-col items-center gap-4">
+        <div class="w-44 h-44 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#221814]/30 bg-[#FFD23F]/40">
+          <img id="waitGif2" src="./assets/chimpanzee.gif" alt="Chickpanzee dancing" class="w-40 h-40 object-contain" />
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-2xl font-black" id="s6CounterText">1 / 4 người đã chém xong</h2>
+          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s6_sub">Đang tổng hợp lượng máu HP còn lại của từng món...</p>
+        </div>
+        <div class="w-full h-4 rounded-full border-2 border-[#221814] bg-white overflow-hidden">
+          <div id="s6ProgressBar" class="h-full brand-gradient transition-all duration-500" style="width: 25%;"></div>
+        </div>
+        <div id="s6MemberStatus" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
+        <button id="s6FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-1.5 text-xs bg-[#FFD23F]" data-i18n="skip_wait">
+          ⚡ Đủ người ngay (Demo)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CONTAINER 7: WINNER JUMPSCARE POP-UP + RANKING + MAP      -->
+    <!-- ========================================================= -->
+    <section id="screen-7" class="screen-container px-4 pb-6 pt-2 justify-between gap-4">
+      <div class="space-y-3.5">
+        <div class="text-center pt-1">
+          <span class="neo-pill px-3 py-1 text-xs bg-[#FFD23F]" data-i18n="s7_badge">🏆 KẾT QUẢ CHUNG CUỘC</span>
+          <h2 id="s7WinnerHeading" class="mt-2 text-3xl font-black leading-tight" style="color: var(--ink);">Phở Bò is da winner!</h2>
+        </div>
+
+        <!-- #1 Winner Hero Card -->
+        <div class="neo-card overflow-hidden">
+          <div class="relative h-48 bg-white">
+            <img id="s7WinnerImg" src="" alt="Winner Dish" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 neo-pill px-3 py-1 text-xs bg-[#FFD23F]">👑 #1 WINNER</div>
+            <div id="s7WinnerHpPill" class="absolute bottom-3 right-3 neo-pill px-3 py-1 text-xs bg-[#221814] text-white">100% HP</div>
+          </div>
+          <div class="p-3.5 flex items-center justify-between gap-2 bg-[#FAF6EC]">
+            <div>
+              <div id="s7WinnerName" class="text-lg font-black">Phở Bò</div>
+              <div id="s7WinnerMeta" class="text-xs font-bold text-[#5C504A]">Bị chém ít nhất (0 lần chém)</div>
+            </div>
+            <button id="replayJumpscareBtn" type="button" class="neo-pill px-3 py-1.5 text-xs bg-[#FFD23F]">🎉 Jumpscare</button>
+          </div>
+        </div>
+
+        <!-- #2 & #3 Ranking List -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-black uppercase tracking-wider text-[#5C504A] px-1" data-i18n="s7_ranking_title">Bảng xếp hạng Top 3 ít bị chém nhất</h3>
+          <div id="s7RankingList" class="space-y-2">
+            <!-- Rendered #1, #2, #3 cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Map Action Bar (matches Screenshot 2 bottom box) -->
+      <div class="space-y-2.5 pt-1">
+        <div class="neo-card p-3 flex items-center justify-between gap-2.5 bg-white">
+          <div class="min-w-0">
+            <div class="text-xs font-black truncate" id="mapTargetDishLabel">Tìm quán Phở Bò gần bạn</div>
+            <div class="text-[11px] font-semibold text-[#5C504A] truncate" data-i18n="s7_map_sub">TP. Hồ Chí Minh • Mở Google Maps</div>
+          </div>
+          <a id="goToMapBtn" href="https://www.google.com/maps/search/?api=1&query=Pho+Bo+gan+day" target="_blank" rel="noopener noreferrer" class="neo-btn px-4 py-2.5 text-xs text-white shrink-0 flex items-center gap-1.5" style="background: var(--primary);">
+            <span>📍</span>
+            <span data-i18n="go_to_map">Go to Map</span>
+          </a>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="playAgainBtn" type="button" class="neo-btn flex-1 py-2.5 text-xs bg-[#FAF6EC]" data-i18n="play_again">🔄 Chơi vòng mới</button>
+          <button id="openMvpFromEndBtn" type="button" class="neo-btn flex-1 py-2.5 text-xs text-white" style="background: var(--ink);" data-i18n="view_telemetry">📊 Xem Tracking & Tokenomics</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- JUMPSCARE POP-UP MODAL (Container 7 Reveal)               -->
+    <!-- ========================================================= -->
+    <div id="jumpscareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(24, 20, 18, 0.88); backdrop-filter: blur(4px);">
+      <div id="jumpscareCard" class="neo-card w-full max-w-[380px] overflow-hidden bg-[#FAF6EC] jumpscare-anim">
+        <div class="py-2.5 px-4 brand-gradient text-center">
+          <span class="text-xs font-black uppercase tracking-widest text-white">💥 CHỐT ĐƠN KHÔNG CÃI 💥</span>
+        </div>
+        <div class="p-5 text-center space-y-4">
+          <h2 id="jumpscareTitle" class="text-3xl font-black leading-tight" style="color: var(--primary);">
+            Phở Bò is da winner!
+          </h2>
+          <div class="rounded-2xl border-3 border-[#221814] overflow-hidden shadow-[4px_4px_0px_#221814] h-52 bg-white">
+            <img id="jumpscareImg" src="" alt="Winner" class="w-full h-full object-cover" />
+          </div>
+          <p id="jumpscareSubtitle" class="text-xs font-extrabold text-[#4A3F3A]">
+            Sống sót với 100% HP — Cả nhóm triển ngay thôi!
+          </p>
+          <button id="closeJumpscareBtn" type="button" class="neo-btn w-full py-3.5 text-base" style="background: var(--highlight); color: var(--ink);" data-i18n="view_ranking">
+            🏆 Xem xếp hạng & Bản đồ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MVP BACK-END: TRACKING, BEHAVIOR & TOKENOMICS DRAWER      -->
+    <!-- ========================================================= -->
+    <div id="mvpModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4" style="background: rgba(24, 20, 18, 0.82); backdrop-filter: blur(4px);">
+      <div class="neo-card w-full max-w-[430px] max-h-[88vh] flex flex-col overflow-hidden bg-[#FAF6EC]">
+        <div class="px-4 py-3 flex items-center justify-between border-b-2 border-[#221814]" style="background: var(--ink); color: #FFF;">
+          <div>
+            <div class="text-sm font-black">📊 Ăn't MVP Back-end & Tokenomics</div>
+            <div class="text-[10px] text-[#FFD23F] font-semibold">Live Click Telemetry • Free vs Pro • ChatGPT-Luna6 Optimizer</div>
+          </div>
+          <button id="closeMvpBtn" type="button" class="w-7 h-7 rounded-full bg-white text-[#221814] font-black text-xs">✕</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-3 border-b-2 border-[#221814] bg-white text-xs font-black">
+          <button type="button" class="mvp-tab py-2.5 border-r-2 border-[#221814] bg-[#FFD23F]" data-mvp-tab="tracking">1. Tracking</button>
+          <button type="button" class="mvp-tab py-2.5 border-r-2 border-[#221814]" data-mvp-tab="tokenomics">2. Free vs Pro</button>
+          <button type="button" class="mvp-tab py-2.5" data-mvp-tab="luna6">3. Luna6 API</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="p-4 overflow-y-auto space-y-3 text-xs flex-1">
+          <!-- TAB 1: LIVE TRACKING -->
+          <div id="mvp-tab-tracking" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="neo-card-sm p-2 bg-white">
+                <div class="text-[10px] font-bold text-[#5C504A]">Total Clicks</div>
+                <div id="statTotalClicks" class="text-lg font-black text-[#D92B3A]">0</div>
+              </div>
+              <div class="neo-card-sm p-2 bg-white">
+                <div class="text-[10px] font-bold text-[#5C504A]">Slash Rate</div>
+                <div id="statSlashRate" class="text-lg font-black text-[#F26E38]">0%</div>
+              </div>
+              <div class="neo-card-sm p-2 bg-white">
+                <div class="text-[10px] font-bold text-[#5C504A]">Avg Dwell</div>
+                <div id="statAvgDwell" class="text-lg font-black text-[#221814]">0s</div>
+              </div>
+            </div>
+
+            <div class="neo-card-sm p-3 bg-white space-y-1.5">
+              <div class="font-black text-[11px] uppercase text-[#5C504A]">Theme Palette Switcher</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" class="theme-pick-btn py-1.5 px-2 rounded-lg border-2 border-[#221814] font-extrabold text-[11px] bg-[#FFD23F]" data-theme-pick="brioche">Brioche Toast</button>
+                <button type="button" class="theme-pick-btn py-1.5 px-2 rounded-lg border-2 border-[#221814] font-extrabold text-[11px] bg-white" data-theme-pick="spicy">Spicy Mango</button>
+                <button type="button" class="theme-pick-btn py-1.5 px-2 rounded-lg border-2 border-[#221814] font-extrabold text-[11px] bg-white" data-theme-pick="pitaya">Pitaya Yuzu</button>
+              </div>
+            </div>
+
+            <div class="neo-card-sm p-3 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-black">Event Stream (Live Behavior Log)</span>
+                <button id="exportTelemetryBtn" type="button" class="px-2 py-0.5 rounded bg-[#221814] text-white text-[10px] font-bold">Export JSON</button>
+              </div>
+              <div id="telemetryLogList" class="space-y-1 max-h-48 overflow-y-auto font-mono text-[10px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: TOKENOMICS (FREE VS PRO) -->
+          <div id="mvp-tab-tokenomics" class="hidden space-y-3">
+            <div class="neo-card-sm p-3 bg-white space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-sm">🆓 Gói Free (Viral Hook)</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#E4F1C3] border border-[#221814] font-black text-[10px]">0đ / mãi mãi</span>
+              </div>
+              <ul class="list-disc pl-4 space-y-1 text-[11px] font-medium text-[#3D312B]">
+                <li>Tạo phòng nhóm tối đa <b>6 người</b>, <b>3 lượt chơi/ngày</b>.</li>
+                <li>Lọc dị ứng cơ bản & gợi ý món ăn chuẩn vị (dùng bộ cache + Luna6 tối ưu ≤ 200 token/lượt).</li>
+                <li>Đủ vòng Fruit Ninja Slash, Jumpscare Winner & mở Google Maps.</li>
+                <li>Đổi tên foodie ngẫu nhiên + 2 ngôn ngữ VI/EN.</li>
+              </ul>
+            </div>
+
+            <div class="neo-card-sm p-3 space-y-1.5" style="background: var(--highlight);">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-sm">👑 Ăn't Pro (Subscription)</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#D92B3A] text-white border border-[#221814] font-black text-[10px]">29.000đ / tháng</span>
+              </div>
+              <p class="text-[11px] font-bold text-[#221814]">Vì sao người dùng sẵn sàng trả tiền?</p>
+              <ul class="list-disc pl-4 space-y-1 text-[11px] font-semibold text-[#221814]">
+                <li><b>Phòng không giới hạn (Team 10–30 người)</b> cho công ty, nhóm bạn lớn & lưu hồ sơ dị ứng cố định.</li>
+                <li><b>AI Luna6 Cá nhân hóa sâu:</b> Gợi ý theo ngân sách, thời tiết, khoảng cách quán thực tế & voucher giảm giá đối tác F&B.</li>
+                <li><b>Kỹ năng đặc biệt (Power-ups):</b> "Khiên bảo vệ món" (chống 1 lần chém), "Chém chí mạng x2", hiệu ứng & skin GIF riêng.</li>
+                <li><b>Lịch sử & Chia tiền nhanh:</b> Lưu lịch sử ăn nhóm, tự động gợi ý quán mới chưa đi gần đây & chia bill QR.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- TAB 3: CHATGPT-LUNA6 TOKEN OPTIMIZATION -->
+          <div id="mvp-tab-luna6" class="hidden space-y-3">
+            <div class="neo-card-sm p-3 bg-white space-y-2">
+              <div class="font-black text-sm">⚡ Tối ưu Token API ChatGPT-Luna6 (Gói Free)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2 rounded-lg bg-[#FEE2E2] border border-[#221814]">
+                  <div class="text-[10px] font-bold text-[#991B1B]">Prompt thô (Chưa tối ưu)</div>
+                  <div class="text-base font-black text-[#991B1B]">~1,450 tokens</div>
+                </div>
+                <div class="p-2 rounded-lg bg-[#E4F1C3] border border-[#221814]">
+                  <div class="text-[10px] font-bold text-[#166534]">Ăn't Pipeline (Đã tối ưu)</div>
+                  <div id="liveTokenCount" class="text-base font-black text-[#166534]">~165 tokens</div>
+                </div>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5 border border-[#221814] overflow-hidden">
+                <div class="bg-[#16A34A] h-full" style="width: 88.6%;"></div>
+              </div>
+              <div class="text-[11px] font-extrabold text-[#166534]">Tiết kiệm ~88.6% chi phí token mỗi phiên Free!</div>
+            </div>
+
+            <div class="neo-card-sm p-3 bg-white space-y-1.5 text-[11px]">
+              <div class="font-black">5 Kỹ thuật ép token thực chiến:</div>
+              <ol class="list-decimal pl-4 space-y-1 font-medium text-[#3D312B]">
+                <li><b>Rule-based Pre-filter (0 token):</b> Lọc 8 nhóm dị ứng phổ biến ngay tại client/edge bằng bitmask trước khi gọi API.</li>
+                <li><b>Semantic Cache theo tổ hợp dị ứng:</b> Hash cặp <code>(allergies_sorted + district + meal_time)</code> vào Redis TTL 24h → Cache hit &gt;75% không tốn 1 token nào.</li>
+                <li><b>Prompt nén dạng Enum + JSON Minified:</b> Chỉ gửi ID số thay vì câu văn dài (Input ≤ 90 tokens).</li>
+                <li><b>Capped Output (<code>max_tokens: 80</code>):</b> Ép model chỉ trả mảng ID món <code>[1,4,9,12]</code> + lý do 5 từ, ảnh lấy từ CDN nội bộ.</li>
+                <li><b>Lazy Call:</b> Chỉ gọi Luna6 khi người dùng nhập "Ghi chú tự do" hoặc dị ứng "Khác".</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supabase Realtime Config Modal -->
+    <div id="realtimeConfigModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="neo-card w-full max-w-[390px] p-4 space-y-3 bg-[#FAF6EC]">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black">⚡ Supabase Realtime</h3>
+          <button id="closeRtConfigBtn" type="button" class="neo-pill w-7 h-7 bg-white font-black text-xs">×</button>
+        </div>
+        <p class="text-xs font-medium text-[#5C504A]">
+          Đã gắn sẵn Supabase Project của bạn. Khi mở qua link HTTPS (GitHub Pages / Netlify), bạn bè quét QR sẽ vào chung phòng realtime.
+        </p>
+        <div class="space-y-2">
+          <div>
+            <label class="block text-[11px] font-black mb-1">SUPABASE URL</label>
+            <input id="rtUrlInput" type="text" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border-2 border-[#221814] bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-black mb-1">PUBLISHABLE / ANON KEY</label>
+            <input id="rtKeyInput" type="text" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border-2 border-[#221814] bg-white" />
+          </div>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="switchDemoModeBtn" type="button" class="neo-btn px-3 py-2 text-xs bg-white">🟠 Demo Mode</button>
+          <button id="saveRtConfigBtn" type="button" class="neo-btn flex-1 py-2 text-xs text-white" style="background: var(--accent);">🟢 Kết nối Live</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBar" class="toast-bar">Copied!</div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
