@@ -137,6 +137,7 @@
         qr_hint: 'Quét QR để vào phòng cùng hội bạn',
         copy_btn: 'Copy',
         s1_start: 'Đủ người rồi — Bắt đầu!',
+        s1_wait_host: 'Đang chờ chủ phòng (Host) bấm Bắt đầu...',
         s2_title: 'Bạn có dị ứng hoặc không ăn được gì không?',
         s2_desc: 'Hệ thống sẽ tự động loại bỏ các món chứa thành phần bạn chọn ở bước gợi ý.',
         s2_dropdown_placeholder: 'Chọn dị ứng / món kiêng (Dropdown)...',
@@ -171,6 +172,7 @@
         qr_hint: 'Scan QR to join your squad room',
         copy_btn: 'Copy',
         s1_start: 'Squad ready — Start!',
+        s1_wait_host: 'Waiting for the Host to start...',
         s2_title: 'Any allergies or foods you avoid?',
         s2_desc: 'We automatically filter out conflicting dishes on the next screen.',
         s2_dropdown_placeholder: 'Select allergies / dislikes (Dropdown)...',
@@ -673,6 +675,12 @@
       if (state.currentScreen === 7) renderScreen7(false);
     }
 
+    function isHost() {
+      if (!state.isLive) return true; // Demo Mode: vẫn là Host để tự test
+      if (!state.participants || state.participants.length === 0) return false;
+      return state.participants[0].id === state.clientId;
+    }
+
     // --- SCREEN 1 ---
     function renderScreen1() {
       const count = state.participants.length;
@@ -700,10 +708,17 @@
         pill.className = 'neo-pill px-3 py-1 text-xs inline-flex items-center gap-1';
         pill.style.background = bg;
         pill.style.color = textColor;
+        const hostTag = idx === 0 ? '👑 ' : '';
         const youTag = p.isMe ? (state.lang === 'vi' ? ' (Bạn)' : ' (You)') : '';
-        pill.textContent = `${p.emoji} ${memberName(p)}${youTag}`;
+        pill.textContent = `${hostTag}${p.emoji} ${memberName(p)}${youTag}`;
         container.appendChild(pill);
       });
+
+      const hostNow = isHost();
+      const startBtn = document.getElementById('startRoomBtn');
+      const waitBanner = document.getElementById('guestWaitingHostBanner');
+      if (startBtn) startBtn.classList.toggle('hidden', !hostNow);
+      if (waitBanner) waitBanner.classList.toggle('hidden', hostNow);
     }
 
     // --- SCREEN 2 ---
@@ -1389,6 +1404,7 @@
 
       // Screen 1 -> 2
       document.getElementById('startRoomBtn').addEventListener('click', () => {
+        if (!isHost()) return;
         playSound('pop');
         state.liveDishSubmissions = {};
         state.liveSlashSubmissions = {};
