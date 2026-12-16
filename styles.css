@@ -1,276 +1,167 @@
 :root {
-      --primary: #D92B3A;
-      --accent: #F26E38;
-      --highlight: #FFD23F;
-      --card: #FAF6EC;
-      --backdrop: #E4F1C3;
-      --ink: #221814;
-    }
-    [data-theme="spicy"] {
-      --primary: #FF2E00;
-      --accent: #FF8A00;
-      --highlight: #FFE156;
-      --card: #FFFDF7;
-      --backdrop: #FFF1D0;
-      --ink: #1F140E;
-    }
-    [data-theme="pitaya"] {
-      --primary: #FF005C;
-      --accent: #FF7A00;
-      --highlight: #FFE600;
-      --card: #FFF8FB;
-      --backdrop: #F4F9D3;
-      --ink: #22141E;
-    }
+  --primary: #D92B3A;
+  --accent: #F26E38;
+  --highlight: #FFD23F;
+  --card: #FAF6EC;
+  --backdrop: #E4F1C3;
+  --ink: #221814;
+}
+[data-theme="spicy"] {
+  --primary: #FF2E00;
+  --accent: #FF8A00;
+  --highlight: #FFE156;
+  --card: #FFFDF7;
+  --backdrop: #FFF1D0;
+  --ink: #1F140E;
+}
+[data-theme="pitaya"] {
+  --primary: #FF005C;
+  --accent: #FF7A00;
+  --highlight: #FFE600;
+  --card: #FFF8FB;
+  --backdrop: #F4F9D3;
+  --ink: #22141E;
+}
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #181412;
-      color: var(--ink);
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #181412;
+  color: var(--ink);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+button, a, label { touch-action: manipulation; }
 
-    .phone-shell {
-      background-color: var(--backdrop);
-      min-height: 100vh;
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 0 0 3px var(--ink), 0 24px 60px rgba(0,0,0,0.55);
-      overflow-x: hidden;
-    }
+.phone-shell {
+  background-color: var(--backdrop);
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 0 3px var(--ink), 0 24px 60px rgba(0,0,0,0.55);
+  overflow-x: hidden;
+}
 
-    .neo-card {
-      background-color: var(--card);
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0px var(--ink);
-      border-radius: 18px;
-    }
-    .neo-card-sm {
-      background-color: var(--card);
-      border: 2.5px solid var(--ink);
-      box-shadow: 3px 3px 0px var(--ink);
-      border-radius: 14px;
-    }
-    .neo-btn {
-      border: 3px solid var(--ink);
-      box-shadow: 4px 4px 0px var(--ink);
-      border-radius: 14px;
-      font-weight: 800;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-      cursor: pointer;
-      user-select: none;
-    }
-    .neo-btn:active:not(:disabled) {
-      transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0px var(--ink);
-    }
-    .neo-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .neo-pill {
-      border: 2px solid var(--ink);
-      box-shadow: 2px 2px 0px var(--ink);
-      border-radius: 999px;
-      font-weight: 800;
-    }
+.neo-card {
+  background-color: var(--card);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0px var(--ink);
+  border-radius: 18px;
+}
+.neo-card-sm {
+  background-color: var(--card);
+  border: 2.5px solid var(--ink);
+  box-shadow: 3px 3px 0px var(--ink);
+  border-radius: 14px;
+}
+.neo-btn {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0px var(--ink);
+  border-radius: 14px;
+  font-weight: 900;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.neo-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px var(--ink);
+}
+.neo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.neo-pill {
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0px var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+}
 
-    .brand-gradient {
-      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
-    }
+.brand-gradient { background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%); }
+.kw-highlight { background: var(--highlight); padding: 0 5px; border-radius: 6px; font-weight: 900; color: var(--ink); }
 
-    .screen-container {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-      animation: fadeSlideIn 0.25s ease-out;
-    }
-    .screen-container.active {
-      display: flex;
-    }
+.screen-container { display: none; flex-direction: column; flex: 1; animation: fadeSlideIn 0.22s ease-out; }
+.screen-container.active { display: flex; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
 
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+/* Fruit Ninja Katana Slash Animation */
+.dish-slash-card { position: relative; overflow: hidden; transition: transform 0.18s ease, filter 0.25s ease, opacity 0.25s ease, background-color 0.25s ease; }
+.dish-slash-card.slashed { background-color: #E7E2D7; opacity: 0.78; }
+.dish-slash-card.slashed .dish-title { text-decoration: line-through; text-decoration-color: var(--primary); text-decoration-thickness: 3.5px; color: #6B5E58; }
+.dish-slash-card.slashed img { filter: grayscale(92%) contrast(1.15) brightness(0.85); transform: scale(0.96); transition: filter 0.25s ease, transform 0.25s ease; }
+.dish-slash-card.shake { animation: katanaRecoil 0.36s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes katanaRecoil {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  15% { transform: translate(-9px, -2px) rotate(-2.2deg) scale(1.02); }
+  38% { transform: translate(8px, 2px) rotate(2deg) scale(0.98); }
+  62% { transform: translate(-5px, -1px) rotate(-1deg); }
+  82% { transform: translate(3px, 1px) rotate(0.5deg); }
+}
 
-    /* Fruit Ninja Katana Slash Animation */
-    .dish-slash-card {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.18s ease, filter 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
-    }
-    .dish-slash-card.slashed {
-      background-color: #E7E2D7;
-      opacity: 0.78;
-    }
-    .dish-slash-card.slashed .dish-title {
-      text-decoration: line-through;
-      text-decoration-color: var(--primary);
-      text-decoration-thickness: 3.5px;
-      color: #6B5E58;
-    }
-    .dish-slash-card.slashed img {
-      filter: grayscale(92%) contrast(1.15) brightness(0.85);
-      transform: scale(0.96);
-      transition: filter 0.25s ease, transform 0.25s ease;
-    }
-    .dish-slash-card.shake {
-      animation: katanaRecoil 0.36s cubic-bezier(.36,.07,.19,.97) both;
-    }
-    @keyframes katanaRecoil {
-      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-      15% { transform: translate(-9px, -2px) rotate(-2.2deg) scale(1.02); }
-      38% { transform: translate(8px, 2px) rotate(2deg) scale(0.98); }
-      62% { transform: translate(-5px, -1px) rotate(-1deg); }
-      82% { transform: translate(3px, 1px) rotate(0.5deg); }
-    }
+.slash-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.92) 0%, rgba(255,210,63,0.45) 45%, rgba(217,43,58,0.28) 100%); pointer-events: none; opacity: 0; z-index: 18; }
+.dish-slash-card.slashing .slash-flash { animation: slashFlash 0.34s ease-out forwards; }
+@keyframes slashFlash { 0% { opacity: 0.95; } 40% { opacity: 0.45; } 100% { opacity: 0; } }
 
-    /* Impact Flash Overlay */
-    .slash-flash {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.92) 0%, rgba(255,210,63,0.45) 45%, rgba(217,43,58,0.28) 100%);
-      pointer-events: none;
-      opacity: 0;
-      z-index: 18;
-    }
-    .dish-slash-card.slashing .slash-flash {
-      animation: slashFlash 0.34s ease-out forwards;
-    }
-    @keyframes slashFlash {
-      0% { opacity: 0.95; }
-      40% { opacity: 0.45; }
-      100% { opacity: 0; }
-    }
+.slash-blade { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; }
+.slash-blade::after {
+  content: ''; position: absolute; top: 50%; left: -20%; width: 140%; height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 210, 63, 0.9) 18%, #FFFFFF 48%, #FFFFFF 68%, rgba(217, 43, 58, 0.95) 88%, transparent 100%);
+  box-shadow: 0 0 12px 2px var(--primary); will-change: transform, opacity;
+  transform: translateY(-50%) rotate(-13deg) scaleX(0); transform-origin: left center; opacity: 0;
+}
+.dish-slash-card.slashing .slash-blade::after { animation: bladeSweep 0.36s cubic-bezier(0.12, 0.9, 0.2, 1) forwards; }
+@keyframes bladeSweep {
+  0% { transform: translateY(-50%) rotate(-13deg) scaleX(0); opacity: 1; }
+  45% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 1; }
+  100% { transform: translateY(-50%) rotate(-13deg) scaleX(1.05); opacity: 0; }
+}
 
-    /* Katana Blade Sweep (-13deg glowing white-core + red/gold aura) */
-    .slash-blade {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 25;
-      overflow: hidden;
-    }
-    .slash-blade::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: -20%;
-      width: 140%;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg,
-        transparent 0%,
-        rgba(255, 210, 63, 0.9) 18%,
-        #FFFFFF 48%,
-        #FFFFFF 68%,
-        rgba(217, 43, 58, 0.95) 88%,
-        transparent 100%);
-      box-shadow:
-        0 0 18px 4px #FFFFFF,
-        0 0 28px 6px var(--primary),
-        0 0 40px 8px var(--highlight);
-      transform: translateY(-50%) rotate(-13deg) scaleX(0);
-      transform-origin: left center;
-      opacity: 0;
-    }
-    .dish-slash-card.slashing .slash-blade::after {
-      animation: bladeSweep 0.36s cubic-bezier(0.12, 0.9, 0.2, 1) forwards;
-    }
-    @keyframes bladeSweep {
-      0% { transform: translateY(-50%) rotate(-13deg) scaleX(0); opacity: 1; }
-      45% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 1; }
-      100% { transform: translateY(-50%) rotate(-13deg) scaleX(1.05); opacity: 0; }
-    }
+.slash-scar {
+  position: absolute; top: 50%; left: -6%; width: 112%; height: 5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 43, 58, 0.92) 12%, #D92B3A 50%, rgba(217, 43, 58, 0.92) 88%, transparent 100%);
+  clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
+  box-shadow: 0 1px 2px rgba(34, 24, 20, 0.35); transform: translateY(-50%) rotate(-13deg);
+  pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 12;
+}
+.dish-slash-card.slashed .slash-scar { opacity: 0.92; }
 
-    /* Sharp Tapered Katana Scar (replaces old dashed line) */
-    .slash-scar {
-      position: absolute;
-      top: 50%;
-      left: -6%;
-      width: 112%;
-      height: 5px;
-      background: linear-gradient(90deg,
-        transparent 0%,
-        rgba(217, 43, 58, 0.92) 12%,
-        #D92B3A 50%,
-        rgba(217, 43, 58, 0.92) 88%,
-        transparent 100%);
-      clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
-      filter: drop-shadow(0 1px 2px rgba(34, 24, 20, 0.45));
-      transform: translateY(-50%) rotate(-13deg);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.22s ease;
-      z-index: 12;
-    }
-    .dish-slash-card.slashed .slash-scar {
-      opacity: 0.92;
-    }
+.slash-spark { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border-radius: 999px; pointer-events: none; z-index: 30; will-change: transform, opacity; animation: sparkBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes sparkBurst {
+  0% { transform: translate3d(-50%, -50%, 0) scale(1.1); opacity: 1; }
+  100% { transform: translate3d(calc(-50% + var(--sx)), calc(-50% + var(--sy)), 0) scale(0.1); opacity: 0; }
+}
 
-    /* 14 Spark Particles */
-    .slash-spark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 30;
-      animation: sparkBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes sparkBurst {
-      0% {
-        transform: translate(-50%, -50%) scale(1.2);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.1);
-        opacity: 0;
-      }
-    }
+@keyframes jumpscarePop {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+  55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+  75% { transform: scale(0.95) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.jumpscare-anim { animation: jumpscarePop 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
 
-    /* Jumpscare Pop-up Animation */
-    @keyframes jumpscarePop {
-      0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
-      55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
-      75% { transform: scale(0.95) rotate(-2deg); }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    .jumpscare-anim {
-      animation: jumpscarePop 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(34,24,20,0.3); border-radius: 999px; }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(34,24,20,0.3); border-radius: 999px; }
-
-    .toast-bar {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--ink);
-      color: #FFF;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 13px;
-      z-index: 100;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    }
-    .toast-bar.show {
-      transform: translateX(-50%) translateY(0);
-    }
+.toast-bar {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(90px);
+  background: var(--ink); color: #FFF; padding: 12px 20px; border-radius: 999px;
+  font-weight: 800; font-size: 14px; z-index: 100; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+.toast-bar.show { transform: translateX(-50%) translateY(0); }
