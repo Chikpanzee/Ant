@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+  <link rel="stylesheet" href="./styles.css?v=9" />
 </head>
 <body data-theme="brioche">
 
@@ -97,7 +97,7 @@
           <div id="participantPills" class="flex flex-wrap justify-center gap-2 px-1"></div>
         </div>
 
-        <div class="flex flex-col items-center gap-3 pt-1">
+        <div id="hostQrSection" class="flex flex-col items-center gap-3 pt-1">
           <div class="neo-card p-3.5 bg-white flex flex-col items-center">
             <div id="roomQrContainer" class="w-[164px] h-[164px] rounded-lg overflow-hidden flex items-center justify-center bg-white"></div>
             <span class="mt-2 text-xs font-extrabold text-[#3D312B]" data-i18n="qr_hint">Quét QR để vào phòng cùng hội bạn</span>
@@ -107,6 +107,14 @@
             <span id="roomLinkText" class="truncate font-extrabold">https://ant-eat.app/?room=ANT88</span>
             <span class="shrink-0 px-3 py-1 rounded-lg text-xs font-black bg-[#221814] text-white" data-i18n="copy_btn">Copy</span>
           </button>
+        </div>
+
+        <div id="guestWaitingMoreCard" class="hidden neo-card p-5 bg-white flex flex-col items-center text-center gap-2.5">
+          <div class="w-24 h-24 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#221814]/30 bg-[#E4F1C3]/60">
+            <img src="./assets/chimpanzee.gif" alt="Waiting for more people" class="w-20 h-20 object-contain" />
+          </div>
+          <div class="text-xl font-black leading-tight" style="color: var(--ink);" data-i18n="s1_waiting_more">Đang chờ thêm người tham gia...</div>
+          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s1_waiting_more_sub">Rủ thêm hội bạn quét mã QR trên màn hình Chủ phòng nhé!</p>
         </div>
       </div>
 
@@ -342,6 +350,11 @@
           <div class="rounded-2xl border-3 border-[#221814] overflow-hidden shadow-[4px_4px_0px_#221814] h-52 bg-white">
             <img id="jumpscareImg" src="" alt="Winner" class="w-full h-full object-cover" />
           </div>
+          <div class="flex justify-center">
+            <button id="jumpscareSfxBadge" type="button" class="neo-pill px-3 py-1 text-xs bg-[#E4F1C3] text-[#166534] inline-flex items-center gap-1.5">
+              <span>🔊</span><span id="jumpscareSfxText">Tiếng húp sụp sụp!</span>
+            </button>
+          </div>
           <p id="jumpscareSubtitle" class="text-sm font-extrabold text-[#3D312B]">Sống sót với 100% HP — Cả nhóm triển ngay thôi!</p>
           <button id="closeJumpscareBtn" type="button" class="neo-btn w-full py-4 text-base" style="background: var(--highlight); color: var(--ink);" data-i18n="view_ranking">🏆 Xem xếp hạng & Bản đồ</button>
         </div>
@@ -434,6 +447,11 @@
               <div id="behaviourSummaryList" class="space-y-1 text-[11px] font-semibold text-[#3D312B]"></div>
             </div>
 
+            <div class="neo-card-sm p-3 bg-white space-y-1.5">
+              <div class="font-black text-xs">🔥 Top Món Ít Bị Chém (Saved for Next Rounds)</div>
+              <div id="popularDishesSummaryList" class="flex flex-wrap gap-1.5 text-[11px] font-bold text-[#221814]"></div>
+            </div>
+
             <div class="neo-card-sm p-3 bg-white space-y-2">
               <div class="flex items-center justify-between">
                 <span class="font-black">Event Stream (Live Log)</span>
@@ -505,6 +523,6 @@
     <div id="toastBar" class="toast-bar">Copied!</div>
   </div>
 
-  <script src="./app.js?v=8"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

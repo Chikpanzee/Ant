@@ -2,18 +2,18 @@
 // 1. FOOD CATALOG (WITH TAGS FOR STRICT ALLERGY + NOTE FILTERING)
 // =========================================================================
 const FOOD_CATALOG = [
-  { id: 'pho', vi: 'Phở Bò', en: 'Beef Pho', img: './assets/pho.jpg', allergens: [], tags: ['nuoc', 'soup', 'bo', 'beef', 'noodle', 'nhanh'], keywords: ['pho', 'phở', 'bo', 'bò', 'nuoc', 'nước', 'noodle', 'beef'] },
-  { id: 'comtam', vi: 'Cơm Tấm Sườn Bì Chả', en: 'Broken Rice & Pork Chop', img: './assets/comtam.jpg', allergens: ['egg'], tags: ['kho', 'dry', 'com', 'rice', 'heo', 'pork', 'nuong', 'grill'], keywords: ['com', 'cơm', 'tam', 'tấm', 'suon', 'sườn', 'rice', 'pork'] },
-  { id: 'hutieu', vi: 'Hủ Tiếu Nam Vang', en: 'Nam Vang Noodle Soup', img: './assets/hutieu.jpg', allergens: ['shellfish', 'egg'], tags: ['nuoc', 'soup', 'heo', 'pork', 'tom', 'seafood', 'noodle'], keywords: ['hu tieu', 'hủ tiếu', 'mi', 'mì', 'tom', 'tôm', 'soup'] },
-  { id: 'banhcanh', vi: 'Bánh Canh Cua', en: 'Crab Tapioca Noodle', img: './assets/banhcanh.jpg', allergens: ['shellfish', 'egg'], tags: ['nuoc', 'soup', 'seafood', 'cua', 'crab', 'noodle'], keywords: ['banh canh', 'bánh canh', 'cua', 'crab', 'hai san', 'hải sản'] },
-  { id: 'bundau', vi: 'Bún Đậu Mắm Tôm', en: 'Vermicelli & Fried Tofu', img: './assets/bundau.jpg', allergens: ['soy', 'shellfish', 'shrimppaste'], tags: ['kho', 'dry', 'chien', 'fried', 'heo', 'pork', 'tofu'], keywords: ['bun dau', 'bún đậu', 'mam tom', 'mắm tôm', 'dau hu', 'tofu'] },
-  { id: 'banhmi', vi: 'Bánh Mì Thịt Nướng', en: 'Vietnamese Banh Mi', img: './assets/banhmi.jpg', allergens: ['gluten'], tags: ['kho', 'dry', 'nhanh', 'fast', 'heo', 'pork', 'nuong', 're', 'cheap'], keywords: ['banh mi', 'bánh mì', 'pate', 'sandwich', 'bread', 'burger'] },
-  { id: 'goicuon', vi: 'Gỏi Cuốn Tôm Thịt', en: 'Fresh Spring Rolls', img: './assets/goicuon.jpg', allergens: ['shellfish', 'peanuts'], tags: ['kho', 'healthy', 'salad', 'nhe', 'light', 'tom', 'heo', 'seafood'], keywords: ['goi cuon', 'gỏi cuốn', 'cuon', 'cuốn', 'spring roll', 'healthy', 'salad'] },
-  { id: 'bunbohue', vi: 'Bún Bò Huế', en: 'Spicy Hue Beef Noodle', img: './assets/bunbohue.jpg', allergens: ['spicy', 'shrimppaste'], tags: ['nuoc', 'soup', 'bo', 'beef', 'cay', 'spicy', 'noodle'], keywords: ['bun bo', 'bún bò', 'hue', 'huế', 'cay', 'spicy'] },
-  { id: 'lauthai', vi: 'Lẩu Thái Hải Sản', en: 'Thai Seafood Hotpot', img: './assets/lauthai.jpg', allergens: ['shellfish', 'spicy'], tags: ['nuoc', 'soup', 'lau', 'hotpot', 'seafood', 'cay', 'spicy'], keywords: ['lau', 'lẩu', 'hotpot', 'thai', 'thái', 'muc', 'mực', 'seafood'] },
-  { id: 'garan', vi: 'Gà Rán & Khoai Tây', en: 'Crispy Fried Chicken', img: './assets/garan.jpg', allergens: ['gluten', 'dairy'], tags: ['kho', 'dry', 'chien', 'fried', 'ga', 'chicken', 'fastfood'], keywords: ['ga', 'gà', 'ran', 'rán', 'chicken', 'khoai', 'fries', 'fastfood', 'pizza'] },
-  { id: 'sushi', vi: 'Sushi & Sashimi', en: 'Sushi & Sashimi Platter', img: './assets/sushi.jpg', allergens: ['soy', 'shellfish'], tags: ['kho', 'healthy', 'seafood', 'ca', 'fish', 'nhat', 'japanese'], keywords: ['sushi', 'sashimi', 'ca hoi', 'cá hồi', 'nhat', 'nhật', 'japanese', 'fish'] },
-  { id: 'comchay', vi: 'Cơm Chay Thập Cẩm', en: 'Vietnamese Vegan Rice', img: './assets/comchay.jpg', allergens: ['soy'], tags: ['kho', 'com', 'rice', 'chay', 'vegan', 'vegetarian', 'healthy'], keywords: ['chay', 'vegan', 'vegetarian', 'rau', 'nam', 'nấm', 'mushroom'] }
+  { id: 'pho', sfx: 'soup', vi: 'Phở Bò', en: 'Beef Pho', img: './assets/pho.jpg', allergens: [], tags: ['nuoc', 'soup', 'bo', 'beef', 'noodle', 'nhanh'], keywords: ['pho', 'phở', 'bo', 'bò', 'nuoc', 'nước', 'noodle', 'beef'] },
+  { id: 'comtam', sfx: 'grill', vi: 'Cơm Tấm Sườn Bì Chả', en: 'Broken Rice & Pork Chop', img: './assets/comtam.jpg', allergens: ['egg'], tags: ['kho', 'dry', 'com', 'rice', 'heo', 'pork', 'nuong', 'grill'], keywords: ['com', 'cơm', 'tam', 'tấm', 'suon', 'sườn', 'rice', 'pork'] },
+  { id: 'hutieu', sfx: 'soup', vi: 'Hủ Tiếu Nam Vang', en: 'Nam Vang Noodle Soup', img: './assets/hutieu.jpg', allergens: ['shellfish', 'egg'], tags: ['nuoc', 'soup', 'heo', 'pork', 'tom', 'seafood', 'noodle'], keywords: ['hu tieu', 'hủ tiếu', 'mi', 'mì', 'tom', 'tôm', 'soup'] },
+  { id: 'banhcanh', sfx: 'soup', vi: 'Bánh Canh Cua', en: 'Crab Tapioca Noodle', img: './assets/banhcanh.jpg', allergens: ['shellfish', 'egg'], tags: ['nuoc', 'soup', 'seafood', 'cua', 'crab', 'noodle'], keywords: ['banh canh', 'bánh canh', 'cua', 'crab', 'hai san', 'hải sản'] },
+  { id: 'bundau', sfx: 'fried', vi: 'Bún Đậu Mắm Tôm', en: 'Vermicelli & Fried Tofu', img: './assets/bundau.jpg', allergens: ['soy', 'shellfish', 'shrimppaste'], tags: ['kho', 'dry', 'chien', 'fried', 'heo', 'pork', 'tofu'], keywords: ['bun dau', 'bún đậu', 'mam tom', 'mắm tôm', 'dau hu', 'tofu'] },
+  { id: 'banhmi', sfx: 'crunchy', vi: 'Bánh Mì Thịt Nướng', en: 'Vietnamese Banh Mi', img: './assets/banhmi.jpg', allergens: ['gluten'], tags: ['kho', 'dry', 'nhanh', 'fast', 'heo', 'pork', 'nuong', 're', 'cheap'], keywords: ['banh mi', 'bánh mì', 'pate', 'sandwich', 'bread', 'burger'] },
+  { id: 'goicuon', sfx: 'crunchy', vi: 'Gỏi Cuốn Tôm Thịt', en: 'Fresh Spring Rolls', img: './assets/goicuon.jpg', allergens: ['shellfish', 'peanuts'], tags: ['kho', 'healthy', 'salad', 'nhe', 'light', 'tom', 'heo', 'seafood'], keywords: ['goi cuon', 'gỏi cuốn', 'cuon', 'cuốn', 'spring roll', 'healthy', 'salad'] },
+  { id: 'bunbohue', sfx: 'soup', vi: 'Bún Bò Huế', en: 'Spicy Hue Beef Noodle', img: './assets/bunbohue.jpg', allergens: ['spicy', 'shrimppaste'], tags: ['nuoc', 'soup', 'bo', 'beef', 'cay', 'spicy', 'noodle'], keywords: ['bun bo', 'bún bò', 'hue', 'huế', 'cay', 'spicy'] },
+  { id: 'lauthai', sfx: 'hotpot', vi: 'Lẩu Thái Hải Sản', en: 'Thai Seafood Hotpot', img: './assets/lauthai.jpg', allergens: ['shellfish', 'spicy'], tags: ['nuoc', 'soup', 'lau', 'hotpot', 'seafood', 'cay', 'spicy'], keywords: ['lau', 'lẩu', 'hotpot', 'thai', 'thái', 'muc', 'mực', 'seafood'] },
+  { id: 'garan', sfx: 'fried', vi: 'Gà Rán & Khoai Tây', en: 'Crispy Fried Chicken', img: './assets/garan.jpg', allergens: ['gluten', 'dairy'], tags: ['kho', 'dry', 'chien', 'fried', 'ga', 'chicken', 'fastfood'], keywords: ['ga', 'gà', 'ran', 'rán', 'chicken', 'khoai', 'fries', 'fastfood', 'pizza'] },
+  { id: 'sushi', sfx: 'sushi', vi: 'Sushi & Sashimi', en: 'Sushi & Sashimi Platter', img: './assets/sushi.jpg', allergens: ['soy', 'shellfish'], tags: ['kho', 'healthy', 'seafood', 'ca', 'fish', 'nhat', 'japanese'], keywords: ['sushi', 'sashimi', 'ca hoi', 'cá hồi', 'nhat', 'nhật', 'japanese', 'fish'] },
+  { id: 'comchay', sfx: 'vegan', vi: 'Cơm Chay Thập Cẩm', en: 'Vietnamese Vegan Rice', img: './assets/comchay.jpg', allergens: ['soy'], tags: ['kho', 'com', 'rice', 'chay', 'vegan', 'vegetarian', 'healthy'], keywords: ['chay', 'vegan', 'vegetarian', 'rau', 'nam', 'nấm', 'mushroom'] }
 ];
 
 const ALLERGY_OPTIONS = [
@@ -85,6 +85,8 @@ const I18N = {
     copy_btn: 'Copy',
     s1_start: 'Đủ người rồi — Bắt đầu!',
     s1_wait_host: 'Đang chờ chủ phòng (Host) bấm Bắt đầu...',
+    s1_waiting_more: 'Đang chờ thêm người tham gia...',
+    s1_waiting_more_sub: 'Rủ thêm hội bạn quét mã QR trên màn hình Chủ phòng nhé!',
     step2_tag: 'BƯỚC 1/3 • LỌC AN TOÀN',
     s2_title: 'Bạn có <span class="text-[#D92B3A]">DỊ ỨNG</span> hoặc <span class="text-[#D92B3A]">KIÊNG</span> gì không?',
     s2_desc: 'Hệ thống sẽ tự loại bỏ món dính dị ứng & lọc theo ghi chú ở bước sau.',
@@ -140,6 +142,8 @@ const I18N = {
     copy_btn: 'Copy',
     s1_start: 'Squad ready — Start!',
     s1_wait_host: 'Waiting for the Host to start...',
+    s1_waiting_more: 'Waiting for more people...',
+    s1_waiting_more_sub: "Tell your squad to scan the QR on the Host's screen!", 
     step2_tag: 'STEP 1/3 • SAFETY FILTER',
     s2_title: 'Any <span class="text-[#D92B3A]">ALLERGIES</span> or <span class="text-[#D92B3A]">DISLIKES</span>?',
     s2_desc: 'We automatically filter out conflicting dishes & match your notes next.',
@@ -315,9 +319,102 @@ const state = {
   usedAllergyFilter: false,
   addedCustomDish: false,
   clickedMap: false,
+  popularDishes: {},
   tokensUsedSession: 0,
   tokensSavedSession: 1450
 };
+
+const POPULAR_DISHES_KEY = 'ant_v9_popular_dishes';
+
+function loadPopularDishes() {
+  try {
+    const raw = localStorage.getItem(POPULAR_DISHES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch (e) {}
+  return {};
+}
+
+function savePopularDishes() {
+  try {
+    // Keep top 24 highest-scoring dishes to avoid bloating localStorage
+    const entries = Object.values(state.popularDishes || {})
+      .sort((a, b) => (b.avgHp * 2 + b.rounds * 10) - (a.avgHp * 2 + a.rounds * 10))
+      .slice(0, 24);
+    const trimmed = {};
+    entries.forEach(e => { trimmed[e.id] = e; });
+    state.popularDishes = trimmed;
+    localStorage.setItem(POPULAR_DISHES_KEY, JSON.stringify(trimmed));
+  } catch (e) {}
+}
+
+function mergePopularDishes(incoming) {
+  if (!incoming || typeof incoming !== 'object') return;
+  Object.values(incoming).forEach(item => {
+    if (!item || !item.id || !item.vi) return;
+    const existing = state.popularDishes[item.id];
+    if (!existing || (item.rounds || 0) > (existing.rounds || 0) || (item.updatedAt || 0) > (existing.updatedAt || 0)) {
+      state.popularDishes[item.id] = {
+        ...item,
+        img: item.img || matchAccurateDishImage(item.vi)
+      };
+    }
+  });
+  savePopularDishes();
+}
+
+function getCompactPopularDishesForSync() {
+  const out = {};
+  Object.values(state.popularDishes || {})
+    .sort((a, b) => (b.avgHp * 2 + b.rounds * 10) - (a.avgHp * 2 + a.rounds * 10))
+    .slice(0, 12)
+    .forEach(item => {
+      const imgSafe = (item.img && item.img.startsWith('data:') && item.img.length > 22000)
+        ? matchAccurateDishImage(item.vi)
+        : item.img;
+      out[item.id] = { ...item, img: imgSafe };
+    });
+  return out;
+}
+
+function recordLeastSlashedDishes(ranking) {
+  if (!Array.isArray(ranking) || ranking.length === 0) return;
+  ranking.forEach((dish, idx) => {
+    // Record dishes that survived well (HP >= 65% or Top 2 least slashed)
+    if (dish.hp < 65 && idx >= 2) return;
+    const isCatalog = FOOD_CATALOG.some(c => c.id === dish.id);
+    const cat = isCatalog ? FOOD_CATALOG.find(c => c.id === dish.id) : null;
+    const normId = isCatalog ? dish.id : ('pop_' + stripVn(dish.vi).replace(/[^a-z0-9]+/g, '_').slice(0, 24));
+    const prev = state.popularDishes[normId] || {
+      id: normId,
+      vi: dish.vi,
+      en: dish.en || dish.vi,
+      img: dish.img || matchAccurateDishImage(dish.vi),
+      allergens: cat ? cat.allergens : [],
+      tags: cat ? cat.tags : [],
+      keywords: cat ? cat.keywords : [stripVn(dish.vi)],
+      sfx: cat ? cat.sfx : detectDishSfxType(dish),
+      rounds: 0,
+      totalHp: 0,
+      avgHp: 0,
+      wins: 0,
+      leastSlashedCount: 0
+    };
+    prev.rounds += 1;
+    prev.totalHp += (dish.hp || 0);
+    prev.avgHp = Math.round(prev.totalHp / prev.rounds);
+    if (idx === 0) prev.wins += 1;
+    if ((dish.totalSlashes || 0) === 0) prev.leastSlashedCount += 1;
+    prev.updatedAt = Date.now();
+    state.popularDishes[normId] = prev;
+  });
+  savePopularDishes();
+  if (state.isLive && isHost()) {
+    broadcastRoomEvent('popular_dishes_sync', { popularDishes: getCompactPopularDishesForSync() });
+  }
+}
 
 function saveRoomSession() {
   try {
@@ -409,6 +506,254 @@ function playSound(type) {
       });
     }
   } catch (e) {}
+}
+
+
+const DISH_SFX_LABELS = {
+  sushi:   { vi: 'Tiếng đầu bếp cắt sushi!', en: 'Sushi Chef Knife Chops!' },
+  soup:    { vi: 'Tiếng húp sụp sụp!', en: 'Noodle Slurp SFX!' },
+  hotpot:  { vi: 'Tiếng lẩu sôi sùng sục!', en: 'Bubbling Hotpot SFX!' },
+  fried:   { vi: 'Tiếng dầu chiên xèo xèo!', en: 'Sizzling Hot Oil SFX!' },
+  crunchy: { vi: 'Tiếng cắn giòn rộp rộp!', en: 'Crispy Crunch SFX!' },
+  grill:   { vi: 'Tiếng nướng xèo xèo trên than!', en: 'Charcoal Grill Sizzle!' },
+  vegan:   { vi: 'Tiếng chuông thanh tịnh & cắt rau!', en: 'Zen Chime & Fresh Chop!' }
+};
+
+function detectDishSfxType(dish) {
+  if (!dish) return 'soup';
+  if (dish.sfx && DISH_SFX_LABELS[dish.sfx]) return dish.sfx;
+  const txt = stripVn((dish.vi || '') + ' ' + (dish.en || ''));
+  if (/(sushi|sashimi|ca hoi|salmon|maki|roll|nhat|japanese)/.test(txt)) return 'sushi';
+  if (/(lau|hotpot|tokbokki|sukiyaki)/.test(txt)) return 'hotpot';
+  if (/(pho|bun|hu tieu|banh canh|mi|ramen|udon|soup|canh|chao|noodle)/.test(txt)) return 'soup';
+  if (/(ran|chien|fried|ga ran|khoai|tempura|bun dau|xien|ca vien|donut)/.test(txt)) return 'fried';
+  if (/(nuong|bbq|com tam|suon|bo ne|steak|grill)/.test(txt)) return 'grill';
+  if (/(chay|vegan|vegetarian|salad|rau|nam)/.test(txt)) return 'vegan';
+  if (/(banh mi|goi cuon|banh xeo|banh trang|taco|burger|pizza|sandwich|cuon)/.test(txt)) return 'crunchy';
+  return 'crunchy';
+}
+
+function createNoiseBuffer(ctx, durationSec) {
+  const sampleRate = ctx.sampleRate;
+  const length = Math.floor(sampleRate * durationSec);
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+function playDishJumpscareSound(dish) {
+  const sfxType = detectDishSfxType(dish);
+  if (!state.soundOn) return sfxType;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return sfxType;
+    const now = ctx.currentTime;
+
+    if (sfxType === 'sushi') {
+      // 4 crisp sushi chef knife chops on wooden cutting board + wooden clack
+      [0, 0.14, 0.27, 0.40].forEach((offset, idx) => {
+        const t0 = now + offset;
+        // Sharp blade swish
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, 0.06);
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(3200 + idx * 300, t0);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.18, t0);
+        ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+        noise.connect(hp); hp.connect(ng); ng.connect(ctx.destination);
+        noise.start(t0); noise.stop(t0 + 0.055);
+
+        // Wooden board "tok!" thud
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(290 + (idx % 2) * 35, t0 + 0.015);
+        osc.frequency.exponentialRampToValueAtTime(95, t0 + 0.08);
+        og.gain.setValueAtTime(0.28, t0 + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(t0 + 0.015); osc.stop(t0 + 0.095);
+      });
+      // Finishing wooden hyoshigi clack
+      const clack = ctx.createOscillator();
+      const cg = ctx.createGain();
+      clack.type = 'sine';
+      clack.frequency.setValueAtTime(1480, now + 0.56);
+      clack.frequency.exponentialRampToValueAtTime(1120, now + 0.64);
+      cg.gain.setValueAtTime(0.2, now + 0.56);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+      clack.connect(cg); cg.connect(ctx.destination);
+      clack.start(now + 0.56); clack.stop(now + 0.7);
+
+    } else if (sfxType === 'soup') {
+      // Two expressive noodle slurps ("sụp... sụppppp!")
+      [0, 0.30].forEach((offset, idx) => {
+        const t0 = now + offset;
+        const dur = idx === 0 ? 0.24 : 0.42;
+        const noise = ctx.createBufferSource();
+        noise.buffer = createNoiseBuffer(ctx, dur);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.setValueAtTime(6.5, t0);
+        bp.frequency.setValueAtTime(420, t0);
+        bp.frequency.exponentialRampToValueAtTime(1950, t0 + dur * 0.85);
+        bp.frequency.exponentialRampToValueAtTime(900, t0 + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.01, t0);
+        g.gain.linearRampToValueAtTime(0.32, t0 + dur * 0.45);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        noise.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        noise.start(t0); noise.stop(t0 + dur);
+      });
+      // Satisfied liquid lip-smack pop at the end
+      const pop = ctx.createOscillator();
+      const pg = ctx.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(320, now + 0.74);
+      pop.frequency.exponentialRampToValueAtTime(860, now + 0.81);
+      pg.gain.setValueAtTime(0.18, now + 0.74);
+      pg.gain.exponentialRampToValueAtTime(0.001, now + 0.84);
+      pop.connect(pg); pg.connect(ctx.destination);
+      pop.start(now + 0.74); pop.stop(now + 0.85);
+
+    } else if (sfxType === 'hotpot') {
+      // Bubbling hotpot boil + steam hiss
+      const steam = ctx.createBufferSource();
+      steam.buffer = createNoiseBuffer(ctx, 0.9);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1800, now);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.09, now);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+      steam.connect(bp); bp.connect(sg); sg.connect(ctx.destination);
+      steam.start(now); steam.stop(now + 0.92);
+
+      for (let i = 0; i < 9; i++) {
+        const t0 = now + i * 0.085 + Math.random() * 0.03;
+        const b = ctx.createOscillator();
+        const bg = ctx.createGain();
+        b.type = 'sine';
+        const f0 = 200 + Math.random() * 240;
+        b.frequency.setValueAtTime(f0, t0);
+        b.frequency.exponentialRampToValueAtTime(f0 * 2.4, t0 + 0.065);
+        bg.gain.setValueAtTime(0.14, t0);
+        bg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+        b.connect(bg); bg.connect(ctx.destination);
+        b.start(t0); b.stop(t0 + 0.075);
+      }
+
+    } else if (sfxType === 'fried') {
+      // Hot oil sizzling ("xèo xèo") + random crackle pops
+      const sizzle = ctx.createBufferSource();
+      sizzle.buffer = createNoiseBuffer(ctx, 0.95);
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(3600, now);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.24, now);
+      sg.gain.exponentialRampToValueAtTime(0.01, now + 0.95);
+      sizzle.connect(hp); hp.connect(sg); sg.connect(ctx.destination);
+      sizzle.start(now); sizzle.stop(now + 0.96);
+
+      for (let i = 0; i < 16; i++) {
+        const t0 = now + Math.random() * 0.82;
+        const crack = ctx.createBufferSource();
+        crack.buffer = createNoiseBuffer(ctx, 0.02);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2200 + Math.random() * 3500, t0);
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(0.28, t0);
+        cg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.018);
+        crack.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
+        crack.start(t0); crack.stop(t0 + 0.02);
+      }
+
+    } else if (sfxType === 'grill') {
+      // Charcoal grill sizzle + warm flame crackle
+      const sizzle = ctx.createBufferSource();
+      sizzle.buffer = createNoiseBuffer(ctx, 0.9);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2100, now);
+      bp.Q.setValueAtTime(0.9, now);
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.25, now);
+      sg.gain.exponentialRampToValueAtTime(0.008, now + 0.9);
+      sizzle.connect(bp); bp.connect(sg); sg.connect(ctx.destination);
+      sizzle.start(now); sizzle.stop(now + 0.92);
+
+      for (let i = 0; i < 10; i++) {
+        const t0 = now + Math.random() * 0.75;
+        const pop = ctx.createOscillator();
+        const pg = ctx.createGain();
+        pop.type = 'square';
+        pop.frequency.setValueAtTime(900 + Math.random() * 1400, t0);
+        pg.gain.setValueAtTime(0.06, t0);
+        pg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.02);
+        pop.connect(pg); pg.connect(ctx.destination);
+        pop.start(t0); pop.stop(t0 + 0.025);
+      }
+
+    } else if (sfxType === 'vegan') {
+      // Clean Zen bell chime + crisp veggie chop
+      [528, 1056].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(idx === 0 ? 0.18 : 0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.88);
+      });
+      const chop = ctx.createBufferSource();
+      chop.buffer = createNoiseBuffer(ctx, 0.05);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1600, now + 0.25);
+      const cg = ctx.createGain();
+      cg.gain.setValueAtTime(0.22, now + 0.25);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+      chop.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
+      chop.start(now + 0.25); chop.stop(now + 0.31);
+
+    } else {
+      // Crunchy bite ("rộp rộp rộp!")
+      [0, 0.19, 0.38].forEach((offset) => {
+        const t0 = now + offset;
+        const bite = ctx.createBufferSource();
+        bite.buffer = createNoiseBuffer(ctx, 0.13);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1500, t0);
+        bp.frequency.exponentialRampToValueAtTime(3400, t0 + 0.06);
+        bp.frequency.exponentialRampToValueAtTime(950, t0 + 0.12);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.32, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.125);
+        bite.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        bite.start(t0); bite.stop(t0 + 0.13);
+      });
+    }
+
+    // Subtle celebratory sparkle chord underneath
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + 0.05 + idx * 0.04);
+      gain.gain.setValueAtTime(0.07, now + 0.05 + idx * 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + 0.05 + idx * 0.04); osc.stop(now + 0.48);
+    });
+  } catch (e) {}
+  return sfxType;
 }
 
 function trackEvent(eventName, meta = {}) {
@@ -796,6 +1141,7 @@ function connectSupabaseRealtime(customUrl, customKey) {
       state.roundId = payload.roundId;
       state.hostId = payload.hostId || null;
       if (payload.hostLocation) state.hostLocation = payload.hostLocation;
+      if (payload.popularDishes) mergePopularDishes(payload.popularDishes);
       state.gameParticipants = Array.isArray(payload.roster) && payload.roster.length > 0
         ? payload.roster.map(p => ({ ...p, isMe: p.id === state.clientId }))
         : [...state.participants];
@@ -873,6 +1219,7 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (state.currentScreen >= 7) return;
       state.finalRanking = hydrateRankingFromBroadcast(payload.finalRanking);
       state.selectedMapDish = state.finalRanking[0] || null;
+      recordLeastSlashedDishes(state.finalRanking);
       goToScreen(7);
     });
 
@@ -881,6 +1228,9 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (!isSameRoom(payload) || !isHost()) return;
       if (payload && payload.senderId === state.clientId) return;
       if (state.hostLocation) broadcastRoomEvent('host_location', { location: state.hostLocation });
+      if (Object.keys(state.popularDishes || {}).length > 0) {
+        broadcastRoomEvent('popular_dishes_sync', { popularDishes: getCompactPopularDishesForSync() });
+      }
       if (state.roundId && state.lastHostPhase && state.lastHostPayload) {
         broadcastRoomEvent(state.lastHostPhase, state.lastHostPayload);
         if (state.currentScreen === 4 && state.liveDishReadyIds.length > 0) {
@@ -889,6 +1239,13 @@ function connectSupabaseRealtime(customUrl, customKey) {
           broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 6, readyIds: state.liveSlashReadyIds });
         }
       }
+    });
+
+    // 6.7 Popular least-slashed dishes sync across players
+    ch.on('broadcast', { event: 'popular_dishes_sync' }, ({ payload }) => {
+      if (!isSameRoom(payload) || !payload || !payload.popularDishes) return;
+      mergePopularDishes(payload.popularDishes);
+      if (state.currentScreen === 3) renderScreen3();
     });
 
     // 6.8 Telemetry aggregation across room
@@ -1061,15 +1418,22 @@ function updateLocationUI() {
 // --- SCREEN 1 ---
 function renderScreen1() {
   const count = state.participants.length;
+  const hostNow = isHost();
   document.getElementById('roomCodeBadge').textContent = `ROOM #${state.roomCode}`;
   const url = getRoomShareUrl();
   document.getElementById('roomLinkText').textContent = url;
-  drawRoomQR(url);
+  if (hostNow) drawRoomQR(url);
   updateRealtimeBadge();
   updateLocationUI();
 
+  const hostQrSection = document.getElementById('hostQrSection');
+  const guestWaitCard = document.getElementById('guestWaitingMoreCard');
+  if (hostQrSection) hostQrSection.classList.toggle('hidden', !hostNow);
+  if (guestWaitCard) guestWaitCard.classList.toggle('hidden', hostNow);
+
   const simBtn = document.getElementById('simJoinBtn');
   if (simBtn) {
+    simBtn.classList.toggle('hidden', state.isLive && !hostNow);
     simBtn.textContent = state.isLive
       ? (state.lang === 'vi' ? '🔗 Mời bạn' : '🔗 Invite')
       : t('sim_join');
@@ -1097,7 +1461,6 @@ function renderScreen1() {
     });
   }
 
-  const hostNow = isHost();
   const startBtn = document.getElementById('startRoomBtn');
   const waitBanner = document.getElementById('guestWaitingHostBanner');
   if (startBtn) startBtn.classList.toggle('hidden', !hostNow);
@@ -1222,7 +1585,24 @@ function getFilteredSuggestions() {
     if (!excludedTags.has(p.tag) && p.patterns.some(k => noteNorm.includes(k))) preferredTags.add(p.tag);
   });
 
-  const safe = FOOD_CATALOG.filter(dish => {
+  // Merge catalog + popular least-slashed custom dishes from previous rounds
+  const catalogIds = new Set(FOOD_CATALOG.map(d => d.id));
+  const popularExtra = Object.values(state.popularDishes || {})
+    .filter(p => !catalogIds.has(p.id) && (p.avgHp || 0) >= 65)
+    .map(p => ({
+      id: p.id,
+      vi: p.vi,
+      en: p.en || p.vi,
+      img: p.img || matchAccurateDishImage(p.vi),
+      allergens: p.allergens || [],
+      tags: p.tags || [],
+      keywords: p.keywords || [stripVn(p.vi)],
+      sfx: p.sfx || detectDishSfxType(p)
+    }));
+
+  const combinedCatalog = [...FOOD_CATALOG, ...popularExtra];
+
+  const safe = combinedCatalog.filter(dish => {
     // 1. Standard allergies
     for (const a of state.selectedAllergies) {
       if (dish.allergens.includes(a)) return false;
@@ -1244,14 +1624,17 @@ function getFilteredSuggestions() {
     return true;
   });
 
-  // Sort safe dishes: those matching positive note preferences come first
-  if (preferredTags.size > 0) {
-    safe.sort((a, b) => {
-      const scoreA = a.tags.filter(tg => preferredTags.has(tg)).length;
-      const scoreB = b.tags.filter(tg => preferredTags.has(tg)).length;
-      return scoreB - scoreA;
-    });
-  }
+  // Sort safe dishes: note preference first, then least-slashed crowd popularity
+  safe.sort((a, b) => {
+    const prefA = preferredTags.size > 0 ? a.tags.filter(tg => preferredTags.has(tg)).length : 0;
+    const prefB = preferredTags.size > 0 ? b.tags.filter(tg => preferredTags.has(tg)).length : 0;
+    if (prefB !== prefA) return prefB - prefA;
+    const popA = state.popularDishes[a.id];
+    const popB = state.popularDishes[b.id];
+    const scoreA = popA ? (popA.avgHp + popA.rounds * 12 + popA.wins * 15) : 0;
+    const scoreB = popB ? (popB.avgHp + popB.rounds * 12 + popB.wins * 15) : 0;
+    return scoreB - scoreA;
+  });
 
   return safe;
 }
@@ -1328,8 +1711,11 @@ function renderScreen3() {
       card.className = 'neo-card-sm overflow-hidden bg-white flex flex-col justify-between';
       card.innerHTML = `
         <div>
-          <div class="h-24 overflow-hidden border-b-2 border-[#221814] bg-[#E4F1C3]">
+          <div class="relative h-24 overflow-hidden border-b-2 border-[#221814] bg-[#E4F1C3]">
             <img src="${dish.img}" alt="${dishName(dish)}" class="w-full h-full object-cover" />
+            ${state.popularDishes[dish.id] && state.popularDishes[dish.id].avgHp >= 65
+              ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full border border-[#221814] bg-[#FFD23F] text-[10px] font-black text-[#221814]">🔥 ${state.lang === 'vi' ? 'Ít bị chém' : 'Crowd Fave'} ${state.popularDishes[dish.id].avgHp}%</span>`
+              : ''}
           </div>
           <div class="p-2 pb-1.5">
             <div class="text-sm font-black leading-tight line-clamp-2">${dishName(dish)}</div>
@@ -1620,6 +2006,7 @@ function computeFinalRanking() {
     scored.sort((a, b) => a.totalSlashes - b.totalSlashes || b.hp - a.hp || a.id.localeCompare(b.id));
     state.finalRanking = scored;
     state.selectedMapDish = scored[0];
+    recordLeastSlashedDishes(scored);
     trackEvent('winner_determined_live', { winner: scored[0].vi, hp: scored[0].hp, slashes: scored[0].totalSlashes });
     return;
   }
@@ -1636,13 +2023,17 @@ function computeFinalRanking() {
   scored.sort((a, b) => a.totalSlashes - b.totalSlashes || b.hp - a.hp);
   state.finalRanking = scored;
   state.selectedMapDish = scored[0];
+  recordLeastSlashedDishes(scored);
   trackEvent('winner_determined', { winner: scored[0].vi, hp: scored[0].hp, slashes: scored[0].totalSlashes });
 }
 
 function openJumpscarePopup() {
   const winner = state.finalRanking[0];
   if (!winner) return;
-  playSound('jumpscare');
+  const sfxType = playDishJumpscareSound(winner);
+  const sfxLabel = DISH_SFX_LABELS[sfxType] || DISH_SFX_LABELS.soup;
+  const sfxTextEl = document.getElementById('jumpscareSfxText');
+  if (sfxTextEl) sfxTextEl.textContent = state.lang === 'vi' ? sfxLabel.vi : sfxLabel.en;
   document.getElementById('jumpscareTitle').textContent = `${dishName(winner)} is da winner!`;
   document.getElementById('jumpscareImg').src = winner.img;
   document.getElementById('jumpscareSubtitle').textContent = state.lang === 'vi'
@@ -1898,6 +2289,25 @@ function renderTelemetry() {
     <div>• ${state.lang === 'vi' ? 'Bấm mở Google Maps' : 'Clicked Go to Map'}: <b>${m.mapClickUsers}/${m.peopleCount}</b></div>
   `;
 
+  // Popular Least-Slashed Dishes
+  const popWrap = document.getElementById('popularDishesSummaryList');
+  if (popWrap) {
+    const topPops = Object.values(state.popularDishes || {})
+      .sort((a, b) => (b.avgHp + b.rounds * 10) - (a.avgHp + a.rounds * 10))
+      .slice(0, 8);
+    if (topPops.length === 0) {
+      popWrap.innerHTML = `<span class="text-[#5C504A]">${state.lang === 'vi' ? 'Chưa có dữ liệu — hoàn thành 1 ván để ghi nhận!' : 'No data yet — finish 1 round to record!'}</span>`;
+    } else {
+      popWrap.innerHTML = '';
+      topPops.forEach(p => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2.5 py-1 rounded-full border border-[#221814] bg-[#FFD23F]';
+        chip.textContent = `🔥 ${dishName(p)} (${p.avgHp}% HP • ${p.rounds}x)`;
+        popWrap.appendChild(chip);
+      });
+    }
+  }
+
   // Event Stream
   const logWrap = document.getElementById('telemetryLogList');
   logWrap.innerHTML = '';
@@ -2076,7 +2486,7 @@ function wireEvents() {
       state.roundId = roundId;
       state.hostId = state.clientId;
       state.gameParticipants = roster.map(p => ({ ...p, isMe: p.id === state.clientId }));
-      const startPayload = { roundId, hostId: state.clientId, roster, hostLocation: state.hostLocation };
+      const startPayload = { roundId, hostId: state.clientId, roster, hostLocation: state.hostLocation, popularDishes: getCompactPopularDishesForSync() };
       state.lastHostPhase = 'start_game';
       state.lastHostPayload = startPayload;
       broadcastRoomEvent('start_game', startPayload);
@@ -2255,6 +2665,9 @@ function wireEvents() {
     trackEvent('click_view_ranking');
   });
   document.getElementById('replayJumpscareBtn').addEventListener('click', openJumpscarePopup);
+  document.getElementById('jumpscareSfxBadge').addEventListener('click', () => {
+    if (state.finalRanking[0]) playDishJumpscareSound(state.finalRanking[0]);
+  });
 
   // Map click tracking
   document.getElementById('goToMapBtn').addEventListener('click', () => {
@@ -2410,6 +2823,7 @@ window.addEventListener('online', handleMobileWakeUp);
 document.addEventListener('touchstart', () => { try { getAudioCtx(); } catch (e) {} }, { once: true, passive: true });
 
 window.addEventListener('DOMContentLoaded', () => {
+  state.popularDishes = loadPopularDishes();
   initParticipants();
   wireEvents();
   applyTranslations();
