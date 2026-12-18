@@ -309,7 +309,9 @@ const state = {
   finalRanking: [],
   selectedMapDish: null,
   waitTimer: null,
-  // MVP Analytics
+  // Standalone MVP Analytics (Auto-persisted to Supabase Postgres)
+  analyticsSessionId: 's_' + URL_ROOM.code + '_' + ROOM_SESSION.clientId + '_' + Date.now().toString(36),
+  analyticsSyncTimer: null,
   sessionStartTime: Date.now(),
   screenEnterTime: Date.now(),
   sectionDwell: { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 },
@@ -414,6 +416,7 @@ function recordLeastSlashedDishes(ranking) {
   if (state.isLive && isHost()) {
     broadcastRoomEvent('popular_dishes_sync', { popularDishes: getCompactPopularDishesForSync() });
   }
+  syncAnalyticsToSupabase(false);
 }
 
 function saveRoomSession() {
@@ -767,8 +770,7 @@ function trackEvent(eventName, meta = {}) {
   };
   state.events.unshift(entry);
   if (state.events.length > 120) state.events.pop();
-  const mvpEl = document.getElementById('mvpModal');
-  if (mvpEl && !mvpEl.classList.contains('hidden')) renderTelemetry();
+
 }
 
 function buildMyTelemetrySnapshot() {
@@ -795,9 +797,118 @@ function buildMyTelemetrySnapshot() {
   };
 }
 
+function getLeastSlashedNamesForDb() {
+  if (Array.isArray(state.finalRanking) && state.finalRanking.length > 0) {
+    return state.finalRanking
+      .filter((d, idx) => d.hp >= 65 || idx < 2)
+      .map(d => d.vi)
+      .slice(0, 5);
+  }
+  return [];
+}
+
+function buildSupabaseAnalyticsRow() {
+  const snap = buildMyTelemetrySnapshot();
+  const parts = (state.deviceLabel || 'Desktop Other').split(' ');
+  const os = parts[0] || 'Unknown';
+  const browser = parts.slice(1).join(' ') || 'Unknown';
+  const slashRate = snap.poolCount > 0 ? Math.round((snap.slashedCount / snap.poolCount) * 100) : 0;
+  const winner = (state.finalRanking && state.finalRanking[0]) ? state.finalRanking[0].vi : null;
+
+  return {
+    session_id: state.analyticsSessionId,
+    room_code: state.roomCode || 'SOLO',
+    ip_hash: snap.ipHash || 'unknown',
+    device_label: snap.deviceLabel || 'Unknown',
+    os,
+    browser,
+    stay_sec: snap.staySec || 0,
+    total_clicks: snap.totalClicks || 0,
+    slash_rate: slashRate,
+    tokens_used: snap.tokensUsed || 0,
+    section_dwell: snap.sectionDwell || {},
+    section_clicks: snap.sectionClicks || {},
+    used_allergy_filter: !!snap.usedAllergyFilter,
+    added_custom_dish: !!snap.addedCustomDish,
+    clicked_map: !!snap.clickedMap,
+    winner_dish: winner,
+    least_slashed_dishes: getLeastSlashedNamesForDb(),
+    last_screen: `P${state.currentScreen}`,
+    updated_at: new Date().toISOString()
+  };
+}
+
+function syncAnalyticsToSupabase(useKeepalive = false) {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return;
+  const row = buildSupabaseAnalyticsRow();
+  try {
+    fetch(`${creds.url.replace(/\/$/, '')}/rest/v1/ant_analytics_sessions?on_conflict=session_id`, {
+      method: 'POST',
+      keepalive: !!useKeepalive,
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': creds.key,
+        'Authorization': `Bearer ${creds.key}`,
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify(row)
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+async function loadGlobalPopularDishesFromSupabase() {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return;
+  try {
+    const res = await fetch(
+      `${creds.url.replace(/\/$/, '')}/rest/v1/ant_analytics_sessions?select=least_slashed_dishes&order=updated_at.desc&limit=60`,
+      {
+        headers: {
+          'apikey': creds.key,
+          'Authorization': `Bearer ${creds.key}`
+        }
+      }
+    );
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return;
+    const counts = {};
+    rows.forEach(r => {
+      (r.least_slashed_dishes || []).forEach(name => {
+        if (typeof name === 'string' && name.trim()) {
+          counts[name.trim()] = (counts[name.trim()] || 0) + 1;
+        }
+      });
+    });
+    const incoming = {};
+    Object.entries(counts).forEach(([viName, cnt]) => {
+      const cat = FOOD_CATALOG.find(c => stripVn(c.vi) === stripVn(viName));
+      const normId = cat ? cat.id : ('pop_' + stripVn(viName).replace(/[^a-z0-9]+/g, '_').slice(0, 24));
+      incoming[normId] = {
+        id: normId,
+        vi: cat ? cat.vi : viName,
+        en: cat ? cat.en : viName,
+        img: cat ? cat.img : matchAccurateDishImage(viName),
+        allergens: cat ? cat.allergens : [],
+        tags: cat ? cat.tags : [],
+        keywords: cat ? cat.keywords : [stripVn(viName)],
+        sfx: cat ? cat.sfx : detectDishSfxType({ vi: viName }),
+        rounds: cnt,
+        totalHp: cnt * 85,
+        avgHp: 85,
+        wins: Math.max(1, Math.floor(cnt / 2)),
+        leastSlashedCount: cnt,
+        updatedAt: Date.now()
+      };
+    });
+    mergePopularDishes(incoming);
+    if (state.currentScreen === 3) renderScreen3();
+  } catch (e) {}
+}
+
 function broadcastMyTelemetry() {
-  if (!state.isLive || !state.channel) return;
-  broadcastRoomEvent('telemetry_ping', buildMyTelemetrySnapshot());
+  syncAnalyticsToSupabase(false);
 }
 
 function showToast(msg) {
@@ -1248,23 +1359,18 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (state.currentScreen === 3) renderScreen3();
     });
 
-    // 6.8 Telemetry aggregation across room
-    ch.on('broadcast', { event: 'telemetry_ping' }, ({ payload }) => {
-      if (!isSameRoom(payload) || !payload || !payload.clientId) return;
-      state.remoteTelemetry[payload.clientId] = payload;
-      const mvpEl = document.getElementById('mvpModal');
-      if (mvpEl && !mvpEl.classList.contains('hidden')) renderTelemetry();
-    });
-
-    ch.on('broadcast', { event: 'telemetry_request' }, ({ payload }) => {
-      if (!isSameRoom(payload)) return;
-      if (payload && payload.senderId === state.clientId) return;
-      broadcastMyTelemetry();
-    });
-
-    // 7. Host resets room for a new round
+    // 7. Host resets room for a new round (flush old round to DB & start fresh analyticsSessionId)
     ch.on('broadcast', { event: 'play_again' }, ({ payload }) => {
       if (!isSameRoom(payload)) return;
+      syncAnalyticsToSupabase(false);
+      state.analyticsSessionId = 's_' + state.roomCode + '_' + state.clientId + '_' + Date.now().toString(36);
+      state.sessionStartTime = Date.now();
+      state.screenEnterTime = Date.now();
+      state.sectionDwell = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      state.sectionClicks = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      state.usedAllergyFilter = false;
+      state.addedCustomDish = false;
+      state.clickedMap = false;
       state.lastHostPhase = null;
       state.lastHostPayload = null;
       state.roundId = null;
@@ -1687,8 +1793,6 @@ function renderScreen3() {
   const hasFreeText = (state.notes.trim().length > 0 || state.customAllergies.length > 0);
   state.tokensUsedSession = hasFreeText ? 165 : 0;
   state.tokensSavedSession = 1450 - state.tokensUsedSession;
-  const liveTokenEl = document.getElementById('liveTokenCount');
-  if (liveTokenEl) liveTokenEl.textContent = `~${state.tokensUsedSession} tokens`;
 
   const grid = document.getElementById('suggestedDishesGrid');
   grid.innerHTML = '';
@@ -2129,197 +2233,6 @@ function renderScreen7(triggerJumpscare) {
 }
 
 // =========================================================================
-// 6. FULL MVP ANALYTICS & USER BEHAVIOUR ENGINE
-// =========================================================================
-function collectAggregatedAnalytics() {
-  const mine = buildMyTelemetrySnapshot();
-  const snapshotsMap = { ...state.remoteTelemetry, [state.clientId]: mine };
-
-  // Also include presence-only peers who haven't sent a ping yet
-  getActiveRoster().forEach(p => {
-    if (!snapshotsMap[p.id]) {
-      snapshotsMap[p.id] = {
-        clientId: p.id,
-        ipHash: p.ipHash || ('p_' + p.id.slice(2, 6)),
-        deviceLabel: p.deviceLabel || 'Mobile',
-        staySec: Math.max(1, Math.round((Date.now() - (p.joinedAt || Date.now())) / 1000)),
-        sectionDwell: { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 },
-        sectionClicks: { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 },
-        totalClicks: 0,
-        slashedCount: 0,
-        poolCount: state.poolDishes.length,
-        usedAllergyFilter: false,
-        addedCustomDish: false,
-        clickedMap: false,
-        tokensUsed: 0
-      };
-    }
-  });
-
-  const all = Object.values(snapshotsMap);
-  const peopleCount = Math.max(all.length, getActiveRoster().length);
-  const uniqueIps = new Set(all.map(s => s.ipHash).filter(Boolean)).size;
-  const deviceCounts = {};
-  all.forEach(s => {
-    const d = s.deviceLabel || 'Unknown';
-    deviceCounts[d] = (deviceCounts[d] || 0) + 1;
-  });
-  const uniqueDevices = Object.keys(deviceCounts).length;
-  const avgStaySec = all.length > 0 ? Math.round(all.reduce((acc, s) => acc + (s.staySec || 0), 0) / all.length) : 0;
-  const totalClicks = all.reduce((acc, s) => acc + (s.totalClicks || 0), 0);
-  const totalTokens = all.reduce((acc, s) => acc + (s.tokensUsed || 0), 0);
-
-  const secDwell = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
-  const secClicks = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
-  all.forEach(s => {
-    Object.keys(secDwell).forEach(k => {
-      secDwell[k] += (s.sectionDwell && s.sectionDwell[k]) || 0;
-      secClicks[k] += (s.sectionClicks && s.sectionClicks[k]) || 0;
-    });
-  });
-
-  const slashRatioList = all.filter(s => s.poolCount > 0).map(s => s.slashedCount / s.poolCount);
-  const slashRate = slashRatioList.length > 0
-    ? Math.round((slashRatioList.reduce((a, b) => a + b, 0) / slashRatioList.length) * 100)
-    : (state.poolDishes.length > 0 ? Math.round((state.mySlashedIds.size / state.poolDishes.length) * 100) : 0);
-
-  return {
-    peopleCount,
-    uniqueIps,
-    uniqueDevices,
-    deviceCounts,
-    avgStaySec,
-    totalClicks,
-    totalTokens,
-    slashRate,
-    secDwell,
-    secClicks,
-    allergyUsers: all.filter(s => s.usedAllergyFilter).length,
-    customDishUsers: all.filter(s => s.addedCustomDish).length,
-    mapClickUsers: all.filter(s => s.clickedMap).length,
-    snapshots: all
-  };
-}
-
-function renderTelemetry() {
-  const elPeople = document.getElementById('statPeopleCount');
-  if (!elPeople) return;
-
-  const m = collectAggregatedAnalytics();
-  elPeople.textContent = String(m.peopleCount);
-  document.getElementById('statUniqueIps').textContent = String(m.uniqueIps);
-  document.getElementById('statUniqueDevices').textContent = String(m.uniqueDevices);
-  document.getElementById('statAvgSession').textContent = `${m.avgStaySec}s`;
-  document.getElementById('statTotalClicks').textContent = String(m.totalClicks);
-  document.getElementById('statSlashRate').textContent = `${m.slashRate}%`;
-  document.getElementById('statTokensUsed').textContent = String(m.totalTokens);
-
-  // Device breakdown pills
-  const devWrap = document.getElementById('deviceBreakdownList');
-  devWrap.innerHTML = '';
-  Object.entries(m.deviceCounts).forEach(([dev, cnt]) => {
-    const pill = document.createElement('span');
-    pill.className = 'px-2.5 py-1 rounded-full border border-[#221814] bg-[#FAF6EC]';
-    pill.textContent = `${dev}: ${cnt}`;
-    devWrap.appendChild(pill);
-  });
-
-  // Section metrics table (P1..P7)
-  const secWrap = document.getElementById('sectionMetricsList');
-  secWrap.innerHTML = '';
-  const keys = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
-  const maxDwell = Math.max(1, ...keys.map(k => m.secDwell[k]));
-
-  keys.forEach(k => {
-    const dwell = Number(m.secDwell[k].toFixed(1));
-    const clicks = m.secClicks[k];
-    const pct = Math.min(100, Math.round((dwell / maxDwell) * 100));
-    const row = document.createElement('div');
-    row.className = 'space-y-0.5';
-    const label = state.lang === 'vi' ? SECTION_LABELS[k].vi : SECTION_LABELS[k].en;
-    row.innerHTML = `
-      <div class="flex justify-between font-bold">
-        <span>${label}</span>
-        <span>${dwell}s • ${clicks} clicks</span>
-      </div>
-      <div class="w-full h-2 rounded-full bg-[#FAF6EC] border border-[#221814]/40 overflow-hidden">
-        <div class="h-full" style="width: ${pct}%; background: ${k === 'P5' ? '#D92B3A' : (k === 'P3' ? '#F26E38' : '#16A34A')};"></div>
-      </div>
-    `;
-    secWrap.appendChild(row);
-  });
-
-  // Automated insights: Most Stayed, Most Used, Most Engaging, Most Boring
-  const stayedMostKey = [...keys].sort((a, b) => m.secDwell[b] - m.secDwell[a])[0];
-  const usedMostKey = [...keys].sort((a, b) => m.secClicks[b] - m.secClicks[a])[0];
-
-  const getSecName = (k) => state.lang === 'vi' ? SECTION_LABELS[k].vi : SECTION_LABELS[k].en;
-
-  document.getElementById('insightMostUsed').textContent = state.lang === 'vi'
-    ? `Ở lâu nhất: ${getSecName(stayedMostKey)} (${m.secDwell[stayedMostKey].toFixed(1)}s) | Tương tác nhiều nhất: ${getSecName(usedMostKey)} (${m.secClicks[usedMostKey]} clicks)`
-    : `Stayed most: ${getSecName(stayedMostKey)} (${m.secDwell[stayedMostKey].toFixed(1)}s) | Used most: ${getSecName(usedMostKey)} (${m.secClicks[usedMostKey]} clicks)`;
-
-  // Engagement score = clicks / (dwell + 1) across interactive screens
-  const interactiveKeys = ['P1', 'P2', 'P3', 'P5', 'P7'];
-  const mostEngagingKey = [...interactiveKeys].sort((a, b) => {
-    const scoreA = m.secClicks[a] * 2 + (a === 'P5' ? 1 : 0);
-    const scoreB = m.secClicks[b] * 2 + (b === 'P5' ? 1 : 0);
-    return scoreB - scoreA;
-  })[0];
-
-  const waitingDwell = m.secDwell.P4 + m.secDwell.P6;
-  const boringKey = waitingDwell > 3
-    ? (m.secDwell.P4 >= m.secDwell.P6 ? 'P4' : 'P6')
-    : [...keys].filter(k => m.secDwell[k] > 0).sort((a, b) => (m.secClicks[a] / (m.secDwell[a] + 1)) - (m.secClicks[b] / (m.secDwell[b] + 1)))[0] || 'P4';
-
-  document.getElementById('insightEngaging').textContent = state.lang === 'vi'
-    ? `${getSecName(mostEngagingKey)} — ${m.secClicks[mostEngagingKey]} lượt bấm (mức tương tác cao nhất)`
-    : `${getSecName(mostEngagingKey)} — ${m.secClicks[mostEngagingKey]} interactions (highest engagement)`;
-
-  document.getElementById('insightBoring').textContent = state.lang === 'vi'
-    ? `${getSecName(boringKey)} — ${m.secDwell[boringKey].toFixed(1)}s chờ với ${m.secClicks[boringKey]} tương tác (nguy cơ drop-off nếu chờ lâu)`
-    : `${getSecName(boringKey)} — ${m.secDwell[boringKey].toFixed(1)}s idle with ${m.secClicks[boringKey]} clicks (highest drop-off risk)`;
-
-  // Behaviour Signals
-  const behWrap = document.getElementById('behaviourSummaryList');
-  behWrap.innerHTML = `
-    <div>• ${state.lang === 'vi' ? 'Dùng bộ lọc dị ứng' : 'Used allergy filter'}: <b>${m.allergyUsers}/${m.peopleCount}</b></div>
-    <div>• ${state.lang === 'vi' ? 'Tự nhập món mới' : 'Pitched custom dish'}: <b>${m.customDishUsers}/${m.peopleCount}</b></div>
-    <div>• ${state.lang === 'vi' ? 'Tỷ lệ chém món (Slash Rate)' : 'Average Slash Rate'}: <b>${m.slashRate}%</b></div>
-    <div>• ${state.lang === 'vi' ? 'Bấm mở Google Maps' : 'Clicked Go to Map'}: <b>${m.mapClickUsers}/${m.peopleCount}</b></div>
-  `;
-
-  // Popular Least-Slashed Dishes
-  const popWrap = document.getElementById('popularDishesSummaryList');
-  if (popWrap) {
-    const topPops = Object.values(state.popularDishes || {})
-      .sort((a, b) => (b.avgHp + b.rounds * 10) - (a.avgHp + a.rounds * 10))
-      .slice(0, 8);
-    if (topPops.length === 0) {
-      popWrap.innerHTML = `<span class="text-[#5C504A]">${state.lang === 'vi' ? 'Chưa có dữ liệu — hoàn thành 1 ván để ghi nhận!' : 'No data yet — finish 1 round to record!'}</span>`;
-    } else {
-      popWrap.innerHTML = '';
-      topPops.forEach(p => {
-        const chip = document.createElement('span');
-        chip.className = 'px-2.5 py-1 rounded-full border border-[#221814] bg-[#FFD23F]';
-        chip.textContent = `🔥 ${dishName(p)} (${p.avgHp}% HP • ${p.rounds}x)`;
-        popWrap.appendChild(chip);
-      });
-    }
-  }
-
-  // Event Stream
-  const logWrap = document.getElementById('telemetryLogList');
-  logWrap.innerHTML = '';
-  state.events.slice(0, 25).forEach(ev => {
-    const line = document.createElement('div');
-    line.className = 'p-1.5 rounded bg-[#FAF6EC] border border-[#221814]/20 flex justify-between gap-2';
-    line.innerHTML = `<span class="font-bold text-[#D92B3A]">[${ev.screen}] ${ev.event}</span><span class="text-[#5C504A] shrink-0">${ev.ts}</span>`;
-    logWrap.appendChild(line);
-  });
-}
-
-// =========================================================================
 // 7. INITIALIZATION & EVENT WIRING
 // =========================================================================
 function initParticipants(forceDemoBots = false) {
@@ -2676,10 +2589,21 @@ function wireEvents() {
     broadcastMyTelemetry();
   });
 
-  // Play Again (Host-only in Live mode)
+  // Play Again (Host-only in Live mode; flush old round to DB & mint fresh analyticsSessionId)
   document.getElementById('playAgainBtn').addEventListener('click', () => {
     if (state.isLive && !isHost()) return;
     playSound('pop');
+    syncAnalyticsToSupabase(false);
+    if (!state.isLive) {
+      state.analyticsSessionId = 's_' + state.roomCode + '_' + state.clientId + '_' + Date.now().toString(36);
+      state.sessionStartTime = Date.now();
+      state.screenEnterTime = Date.now();
+      state.sectionDwell = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      state.sectionClicks = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      state.usedAllergyFilter = false;
+      state.addedCustomDish = false;
+      state.clickedMap = false;
+    }
     state.selectedAllergies.clear();
     state.customAllergies = [];
     state.notes = '';
@@ -2693,83 +2617,6 @@ function wireEvents() {
     if (state.isLive) broadcastRoomEvent('play_again', {});
     trackEvent('play_again');
     goToScreen(1);
-  });
-
-  // MVP Analytics Drawer
-  function openMvp() {
-    if (state.isLive) broadcastRoomEvent('telemetry_request', {});
-    renderTelemetry();
-    document.getElementById('mvpModal').classList.remove('hidden');
-    trackEvent('open_mvp_dashboard');
-  }
-  document.getElementById('mvpDrawerBtn').addEventListener('click', openMvp);
-  document.getElementById('openMvpFromEndBtn').addEventListener('click', openMvp);
-  document.getElementById('closeMvpBtn').addEventListener('click', () => {
-    document.getElementById('mvpModal').classList.add('hidden');
-  });
-
-  // MVP Tabs
-  document.querySelectorAll('.mvp-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.getAttribute('data-mvp-tab');
-      document.querySelectorAll('.mvp-tab').forEach(b => b.classList.remove('bg-[#FFD23F]'));
-      btn.classList.add('bg-[#FFD23F]');
-      ['tracking', 'behaviour', 'luna6'].forEach(tName => {
-        document.getElementById(`mvp-tab-${tName}`).classList.toggle('hidden', tName !== tab);
-      });
-      renderTelemetry();
-    });
-  });
-
-  // Palette Theme Switcher
-  document.querySelectorAll('.theme-pick-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const theme = btn.getAttribute('data-theme-pick');
-      document.body.setAttribute('data-theme', theme);
-      document.querySelectorAll('.theme-pick-btn').forEach(b => {
-        b.classList.remove('bg-[#FFD23F]');
-        b.classList.add('bg-white');
-      });
-      btn.classList.remove('bg-white');
-      btn.classList.add('bg-[#FFD23F]');
-      trackEvent('switch_palette_theme', { theme });
-    });
-  });
-
-  // Export Analytics JSON
-  document.getElementById('exportTelemetryBtn').addEventListener('click', () => {
-    const analytics = collectAggregatedAnalytics();
-    const payload = JSON.stringify({
-      room: state.roomCode,
-      exported_at: new Date().toISOString(),
-      host_location: state.hostLocation,
-      summary: {
-        people: analytics.peopleCount,
-        unique_ips: analytics.uniqueIps,
-        unique_devices: analytics.uniqueDevices,
-        device_breakdown: analytics.deviceCounts,
-        avg_stay_sec: analytics.avgStaySec,
-        total_clicks: analytics.totalClicks,
-        slash_rate_pct: analytics.slashRate,
-        luna6_tokens_used: analytics.totalTokens,
-        section_dwell_sec: analytics.secDwell,
-        section_clicks: analytics.secClicks,
-        behaviour: {
-          used_allergy_filter: analytics.allergyUsers,
-          pitched_custom_dish: analytics.customDishUsers,
-          clicked_map: analytics.mapClickUsers
-        }
-      },
-      events: state.events
-    }, null, 2);
-    const blob = new Blob([payload], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ant_mvp_analytics_${state.roomCode}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Exported MVP Analytics JSON!');
   });
 
   // Realtime Config Modal
@@ -2816,8 +2663,13 @@ function handleMobileWakeUp() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') handleMobileWakeUp();
+  if (document.visibilityState === 'visible') {
+    handleMobileWakeUp();
+  } else {
+    syncAnalyticsToSupabase(true);
+  }
 });
+window.addEventListener('pagehide', () => syncAnalyticsToSupabase(true));
 window.addEventListener('pageshow', (e) => { if (e.persisted) handleMobileWakeUp(); });
 window.addEventListener('online', handleMobileWakeUp);
 document.addEventListener('touchstart', () => { try { getAudioCtx(); } catch (e) {} }, { once: true, passive: true });
@@ -2830,5 +2682,10 @@ window.addEventListener('DOMContentLoaded', () => {
   renderScreen1();
   connectSupabaseRealtime();
   fetchPublicIpHash();
+  loadGlobalPopularDishesFromSupabase();
   trackEvent('session_start', { room: state.roomCode, device: state.deviceLabel });
+  syncAnalyticsToSupabase(false);
+  state.analyticsSyncTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') syncAnalyticsToSupabase(false);
+  }, 20000);
 });

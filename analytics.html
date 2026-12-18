@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ăn't — Standalone MVP Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #D92B3A;
+      --accent: #F26E38;
+      --highlight: #FFD23F;
+      --card: #FAF6EC;
+      --backdrop: #E4F1C3;
+      --ink: #221814;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF6EC;
+      color: var(--ink);
+    }
+    .neo-card {
+      background-color: #FFFFFF;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 16px;
+    }
+    .neo-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 12px;
+      font-weight: 800;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+    }
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+  <header class="sticky top-0 z-40 bg-[#221814] text-[#FFD23F] border-b-4 border-[#FFD23F] px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl font-black bg-[#FFD23F] text-[#221814] px-2.5 py-0.5 rounded-lg">Ăn't</span>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black leading-tight">📊 Standalone MVP Analytics</h1>
+          <p class="text-xs text-white/75 font-semibold">Tự động lưu vĩnh viễn từ mọi phòng chơi qua Supabase Postgres</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="roomFilter" class="bg-white text-[#221814] font-bold text-sm px-3 py-2 rounded-xl border-2 border-[#FFD23F]">
+          <option value="ALL">Tất cả phòng</option>
+        </select>
+        <button id="refreshBtn" type="button" class="neo-btn bg-[#E4F1C3] text-[#221814] px-3 py-2 text-sm">🔄 Làm mới</button>
+        <button id="exportJsonBtn" type="button" class="neo-btn bg-[#FFD23F] text-[#221814] px-3 py-2 text-sm">⬇️ JSON</button>
+        <button id="exportCsvBtn" type="button" class="neo-btn bg-white text-[#221814] px-3 py-2 text-sm">⬇️ CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden neo-card p-4 bg-rose-100 border-rose-600 text-rose-900 font-bold text-sm"></div>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="neo-card p-4" style="background:#FFD23F;">
+        <div class="text-xs font-black uppercase opacity-80">👥 Tổng lượt chơi</div>
+        <div id="kpiPeople" class="text-4xl font-black mt-1">0</div>
+        <div class="text-xs font-bold mt-1">Sessions đã lưu</div>
+      </div>
+      <div class="neo-card p-4" style="background:#BAE6FD;">
+        <div class="text-xs font-black uppercase opacity-80">🌐 IP khác nhau</div>
+        <div id="kpiIps" class="text-4xl font-black mt-1">0</div>
+        <div class="text-xs font-bold mt-1">Unique IP hashes</div>
+      </div>
+      <div class="neo-card p-4" style="background:#E4F1C3;">
+        <div class="text-xs font-black uppercase opacity-80">📱 Thiết bị khác nhau</div>
+        <div id="kpiDevices" class="text-4xl font-black mt-1">0</div>
+        <div class="text-xs font-bold mt-1">OS &amp; Browser combos</div>
+      </div>
+      <div class="neo-card p-4" style="background:#FBCFE8;">
+        <div class="text-xs font-black uppercase opacity-80">⏱️ Ở lại TB / người</div>
+        <div id="kpiAvgStay" class="text-4xl font-black mt-1">0s</div>
+        <div class="text-xs font-bold mt-1">Avg session stay</div>
+      </div>
+    </section>
+
+    <!-- Clicks, Slash Rate, Tokens, Engaging vs Boring -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="neo-card p-4 space-y-2">
+        <div class="text-xs font-black uppercase text-[#5C504A]">🖱️ Clicks • Slash • Tokens</div>
+        <div class="flex justify-between items-baseline">
+          <span class="font-bold text-sm">Tổng số lần click:</span>
+          <span id="kpiClicks" class="text-2xl font-black text-[#D92B3A]">0</span>
+        </div>
+        <div class="flex justify-between items-baseline">
+          <span class="font-bold text-sm">Tỷ lệ chém TB (Slash Rate):</span>
+          <span id="kpiSlashRate" class="text-xl font-black text-[#F26E38]">0%</span>
+        </div>
+        <div class="flex justify-between items-baseline">
+          <span class="font-bold text-sm">Luna6 Token usage:</span>
+          <span id="kpiTokens" class="text-xl font-black text-[#166534]">0</span>
+        </div>
+      </div>
+
+      <div class="neo-card p-4 bg-[#E4F1C3] space-y-1.5">
+        <div class="text-xs font-black uppercase text-[#166534]">✨ Hấp dẫn nhất (Most Engaging)</div>
+        <div id="kpiMostEngaging" class="text-2xl font-black text-[#221814]">—</div>
+        <div id="kpiMostEngagingSub" class="text-xs font-bold text-[#166534]">Dựa trên tương tác &amp; mức tham gia cao nhất</div>
+      </div>
+
+      <div class="neo-card p-4 bg-[#FEE2E2] space-y-1.5">
+        <div class="text-xs font-black uppercase text-[#991B1B]">😴 Dễ chán / Drop-off Risk</div>
+        <div id="kpiMostBoring" class="text-2xl font-black text-[#7F1D1D]">—</div>
+        <div id="kpiMostBoringSub" class="text-xs font-bold text-[#991B1B]">Thời gian chờ cao / ít tương tác nhất</div>
+      </div>
+    </section>
+
+    <!-- Section Breakdown + Behaviour -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="neo-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-black">📍 Thời gian &amp; Click từng Section</h2>
+          <span id="kpiStayedUsedMost" class="text-[11px] font-black bg-[#FFD23F] border-2 border-[#221814] px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <div id="sectionBars" class="space-y-2.5 text-sm font-bold"></div>
+      </div>
+
+      <div class="neo-card p-5 space-y-4">
+        <h2 class="text-lg font-black">🧠 User Behaviour &amp; Thiết bị</h2>
+        <div id="behaviourStats" class="grid grid-cols-2 gap-2 text-xs font-bold"></div>
+        <div class="pt-2 border-t-2 border-black/15">
+          <div class="text-xs font-black uppercase text-[#5C504A] mb-2">📱 Phân bổ thiết bị:</div>
+          <div id="deviceList" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+        </div>
+        <div class="pt-2 border-t-2 border-black/15">
+          <div class="text-xs font-black uppercase text-[#5C504A] mb-2">🔥 Top món ít bị chém nhất (Crowd Faves):</div>
+          <div id="topDishesList" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Sessions Table -->
+    <section class="neo-card p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black">🗂️ Chi tiết các lượt chơi gần nhất</h2>
+        <span id="lastUpdatedLabel" class="text-xs font-bold text-[#5C504A]"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b-2 border-[#221814] bg-[#FAF6EC]">
+              <th class="p-2 font-black">Thời gian</th>
+              <th class="p-2 font-black">Phòng</th>
+              <th class="p-2 font-black">Thiết bị</th>
+              <th class="p-2 font-black">Ở lại</th>
+              <th class="p-2 font-black">Clicks</th>
+              <th class="p-2 font-black">Bước cuối</th>
+              <th class="p-2 font-black">Món thắng</th>
+              <th class="p-2 font-black">Map</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsTableBody" class="divide-y divide-black/15 font-semibold"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://okmrslcfzaamqxvrbqnr.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_XTBEcjj09buzW89uWOqGaA_U76HU3wQ';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const SECTION_KEYS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+    const SECTION_LABELS = {
+      P1: 'P1: Phòng chờ & QR',
+      P2: 'P2: Dị ứng & Ghi chú',
+      P3: 'P3: Chọn & Thêm món',
+      P4: 'P4: Chờ chọn món',
+      P5: 'P5: Đấu trường Chém',
+      P6: 'P6: Chờ chém xong',
+      P7: 'P7: Kết quả & Map'
+    };
+
+    let allRows = [];
+
+    function getSecVal(obj, key) {
+      if (!obj) return 0;
+      return Number(obj[key] ?? obj[key.toLowerCase()] ?? 0);
+    }
+
+    async function fetchAnalytics() {
+      const banner = document.getElementById('statusBanner');
+      banner.classList.add('hidden');
+      const { data, error } = await sb
+        .from('ant_analytics_sessions')
+        .select('*')
+        .order('updated_at', { ascending: false })
+        .limit(500);
+
+      if (error) {
+        banner.classList.remove('hidden');
+        banner.textContent = '⚠️ Chưa kết nối được bảng ant_analytics_sessions. Bạn hãy chạy file supabase_analytics.sql trong Supabase -> SQL Editor -> Run trước nhé! Chi tiết: ' + error.message;
+        return;
+      }
+
+      allRows = data || [];
+      document.getElementById('lastUpdatedLabel').textContent = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
+      populateRoomFilter();
+      renderDashboard();
+    }
+
+    function populateRoomFilter() {
+      const select = document.getElementById('roomFilter');
+      const current = select.value;
+      const rooms = [...new Set(allRows.map(r => r.room_code || 'SOLO'))];
+      select.innerHTML = '<option value="ALL">Tất cả phòng (' + allRows.length + ')</option>' +
+        rooms.map(r => `<option value="${r}">${r}</option>`).join('');
+      if (rooms.includes(current)) select.value = current;
+    }
+
+    function getFilteredRows() {
+      const room = document.getElementById('roomFilter').value;
+      return room === 'ALL' ? allRows : allRows.filter(r => (r.room_code || 'SOLO') === room);
+    }
+
+    function renderDashboard() {
+      const rows = getFilteredRows();
+      const totalPeople = rows.length;
+      const uniqueIps = new Set(rows.map(r => r.ip_hash).filter(Boolean)).size;
+      const deviceCounts = {};
+      let totalStay = 0, totalClicks = 0, totalTokens = 0, slashSum = 0, slashCnt = 0;
+      let usedAllergy = 0, addedDish = 0, clickedMap = 0;
+
+      const dwellSum = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      const clickSum = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 };
+      const dishFaves = {};
+
+      rows.forEach(r => {
+        totalStay += Number(r.stay_sec || 0);
+        totalClicks += Number(r.total_clicks || 0);
+        totalTokens += Number(r.tokens_used || 0);
+        if (typeof r.slash_rate === 'number' && r.slash_rate > 0) {
+          slashSum += r.slash_rate;
+          slashCnt++;
+        }
+        const dev = r.device_label || 'Unknown';
+        deviceCounts[dev] = (deviceCounts[dev] || 0) + 1;
+        if (r.used_allergy_filter) usedAllergy++;
+        if (r.added_custom_dish) addedDish++;
+        if (r.clicked_map) clickedMap++;
+
+        SECTION_KEYS.forEach(k => {
+          dwellSum[k] += getSecVal(r.section_dwell, k);
+          clickSum[k] += getSecVal(r.section_clicks, k);
+        });
+        (r.least_slashed_dishes || []).forEach(d => {
+          if (typeof d === 'string' && d.trim()) {
+            dishFaves[d] = (dishFaves[d] || 0) + 1;
+          }
+        });
+      });
+
+      document.getElementById('kpiPeople').textContent = totalPeople;
+      document.getElementById('kpiIps').textContent = uniqueIps;
+      document.getElementById('kpiDevices').textContent = Object.keys(deviceCounts).length;
+      document.getElementById('kpiAvgStay').textContent = totalPeople ? Math.round(totalStay / totalPeople) + 's' : '0s';
+      document.getElementById('kpiClicks').textContent = totalClicks;
+      document.getElementById('kpiSlashRate').textContent = slashCnt ? Math.round(slashSum / slashCnt) + '%' : '0%';
+      document.getElementById('kpiTokens').textContent = totalTokens.toLocaleString();
+
+      // Section analysis
+      const stayedMost = SECTION_KEYS.reduce((a, b) => dwellSum[a] >= dwellSum[b] ? a : b);
+      const usedMost = SECTION_KEYS.reduce((a, b) => clickSum[a] >= clickSum[b] ? a : b);
+
+      const interactiveKeys = ['P1', 'P2', 'P3', 'P5', 'P7'];
+      const mostEngaging = [...interactiveKeys].sort((a, b) => (clickSum[b] * 2 + dwellSum[b] * 0.2) - (clickSum[a] * 2 + dwellSum[a] * 0.2))[0];
+      const waitingDwell = dwellSum.P4 + dwellSum.P6;
+      const mostBoring = waitingDwell > 3
+        ? (dwellSum.P4 >= dwellSum.P6 ? 'P4' : 'P6')
+        : [...SECTION_KEYS].sort((a, b) => (clickSum[a] / (dwellSum[a] + 1)) - (clickSum[b] / (dwellSum[b] + 1)))[0];
+
+      document.getElementById('kpiMostEngaging').textContent = totalPeople ? SECTION_LABELS[mostEngaging] : '—';
+      document.getElementById('kpiMostEngagingSub').textContent = totalPeople
+        ? `${clickSum[mostEngaging]} clicks • ${dwellSum[mostEngaging].toFixed(1)}s tổng thời gian`
+        : 'Chưa có dữ liệu';
+      document.getElementById('kpiMostBoring').textContent = totalPeople ? SECTION_LABELS[mostBoring] : '—';
+      document.getElementById('kpiMostBoringSub').textContent = totalPeople
+        ? `${dwellSum[mostBoring].toFixed(1)}s chờ • ${clickSum[mostBoring]} clicks`
+        : 'Chưa có dữ liệu';
+
+      document.getElementById('kpiStayedUsedMost').textContent = totalPeople
+        ? `Lâu nhất: ${stayedMost} • Dùng nhiều: ${usedMost}`
+        : '';
+
+      const maxDwell = Math.max(1, ...Object.values(dwellSum));
+      document.getElementById('sectionBars').innerHTML = SECTION_KEYS.map(k => {
+        const pct = Math.round((dwellSum[k] / maxDwell) * 100);
+        const color = k === 'P5' ? '#D92B3A' : (k === 'P3' ? '#F26E38' : '#16A34A');
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span>${SECTION_LABELS[k]}</span>
+              <span>${dwellSum[k].toFixed(1)}s • ${clickSum[k]} clicks</span>
+            </div>
+            <div class="w-full h-3 bg-[#FAF6EC] rounded-full overflow-hidden border border-[#221814]">
+              <div class="h-full" style="width:${pct}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = (n) => totalPeople ? Math.round((n / totalPeople) * 100) + '%' : '0%';
+      document.getElementById('behaviourStats').innerHTML = `
+        <div class="p-2.5 bg-[#FAF6EC] border-2 border-[#221814] rounded-xl">🛡️ Lọc dị ứng: <span class="text-base font-black">${pct(usedAllergy)}</span></div>
+        <div class="p-2.5 bg-[#FAF6EC] border-2 border-[#221814] rounded-xl">🍽️ Tự thêm món: <span class="text-base font-black">${pct(addedDish)}</span></div>
+        <div class="p-2.5 bg-[#FAF6EC] border-2 border-[#221814] rounded-xl">📍 Bấm Maps: <span class="text-base font-black">${pct(clickedMap)}</span></div>
+        <div class="p-2.5 bg-[#FAF6EC] border-2 border-[#221814] rounded-xl">⚡ Click TB/người: <span class="text-base font-black">${totalPeople ? (totalClicks / totalPeople).toFixed(1) : 0}</span></div>
+      `;
+
+      document.getElementById('deviceList').innerHTML = Object.entries(deviceCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([dev, cnt]) => `<span class="px-2.5 py-1 bg-[#FAF6EC] border-2 border-[#221814] rounded-full">${dev}: ${cnt}</span>`)
+        .join('') || '<span class="opacity-60">Chưa có dữ liệu</span>';
+
+      document.getElementById('topDishesList').innerHTML = Object.entries(dishFaves)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(([dish, cnt]) => `<span class="px-2.5 py-1 bg-[#FFD23F] border-2 border-[#221814] rounded-full">🔥 ${dish} (${cnt}x)</span>`)
+        .join('') || '<span class="opacity-60">Chưa có dữ liệu</span>';
+
+      document.getElementById('sessionsTableBody').innerHTML = rows.slice(0, 40).map(r => `
+        <tr>
+          <td class="p-2 whitespace-nowrap">${new Date(r.updated_at).toLocaleString('vi-VN')}</td>
+          <td class="p-2 font-black">${r.room_code || 'SOLO'}</td>
+          <td class="p-2">${r.device_label || 'Unknown'}</td>
+          <td class="p-2">${r.stay_sec || 0}s</td>
+          <td class="p-2">${r.total_clicks || 0}</td>
+          <td class="p-2">${(r.last_screen || 'P1').toUpperCase()}</td>
+          <td class="p-2">${r.winner_dish || '—'}</td>
+          <td class="p-2">${r.clicked_map ? '✅' : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('roomFilter').onchange = renderDashboard;
+    document.getElementById('refreshBtn').onclick = fetchAnalytics;
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(getFilteredRows(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ant-analytics-${Date.now()}.json`;
+      a.click();
+    };
+
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const rows = getFilteredRows();
+      if (!rows.length) return;
+      const headers = ['session_id', 'room_code', 'ip_hash', 'device_label', 'stay_sec', 'total_clicks', 'slash_rate', 'tokens_used', 'used_allergy_filter', 'added_custom_dish', 'clicked_map', 'last_screen', 'winner_dish', 'updated_at'];
+      const csv = [headers.join(','), ...rows.map(r => headers.map(h => JSON.stringify(r[h] ?? '')).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ant-analytics-${Date.now()}.csv`;
+      a.click();
+    };
+
+    fetchAnalytics();
+    setInterval(fetchAnalytics, 15000);
+  </script>
+</body>
+</html>
