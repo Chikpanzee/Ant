@@ -1,3 +1,69 @@
+
+Gemini
+New chat
+Library
+Images
+Scheduled
+Students
+
+More
+New notebook
+Sửa nội dung app
+update: - có waiting room like wait for chủ xị or something - food suggestion from the result of us
+update: - có waiting room like wait for chủ xị or something - food suggestion from the result of us
+bản tiếng anh chuyển toàn bộ chữ thành tiếng anh dùm t, tên có thể chơi chữ theo tiếng anh, bản hiện
+Dịch Link OneDrive
+F2 Deviation Note
+Slide Element Stickers
+Lighting Shadow Troubleshooting
+Tạo GIF dễ thương
+A2 Milestone Presentation
+Transparent 2D GIF
+Extended Dance Video
+dms4-a3
+Background Extension
+Tabletop Veto Fast-Food UI Redesign
+Missing Feedback Session Link Message
+Accessing Array Elements in JavaScript
+Sleep Deprivation's Dreamlike Reality
+Rewriting Feedback for Project Scope
+Group Size Inquiry for Project
+Email to Lecturer About Missed Class
+Reversed Username Profanity Filter Bypass
+Battle Maid OC Lore and Worldbuilding
+Conversation with Gemini
+đổi content app sao cho bớt AI, nghe tự nhiên lại trên file này và update lại file này luôn
+
+File index.html của bạn đã được cập nhật xong
+
+HTML icon
+index
+ HTML 
+Mình đã viết lại toàn bộ copy trên giao diện theo hướng ngắn gọn, nói chuyện tự nhiên như người thật rủ nhau đi ăn, bỏ bớt mấy cụm nghe cứng kiểu AI dịch máy (như "Hệ thống sẽ tự loại bỏ...", "Gợi ý phù hợp cho bạn", "Đang chờ thêm người tham gia...", dấu gạch dài — lặp nhiều) mà vẫn giữ nguyên toàn bộ cấu trúc HTML, id, class và data-i18n:
+
+Màn hình Lobby (Screen 1): Đổi mô tả thành "Bỏ vụ 'ăn gì cũng được' đi. Lọc đồ kiêng, lên món, rồi chém bớt cho lẹ!", nút bắt đầu thành "Đủ kèo rồi, vô luôn!", và các dòng hướng dẫn QR/vị trí gọn gàng hơn.
+
+Lọc dị ứng & Chọn món (Screen 2–3): Đổi từ "Hệ thống sẽ tự loại bỏ..." sang "Món nào dính mấy cái này tụi mình giấu bớt cho đỡ phải né.", "Gợi ý phù hợp cho bạn" → "Gợi ý nhanh", "Hoặc tự nhập món bạn thèm" → "Không thấy món? Tự gõ luôn".
+
+Vòng chờ, Vòng chém & Kết quả (Screen 4–7 & Jumpscare): Đổi văn phong sang kiểu nói chuyện nhóm bạn ("Đợi mấy đứa kia chọn xong là vô vòng chém liền", "Chém mấy món KHÔNG muốn ăn", "Chốt kèo không cãi", "Còn nguyên 100% HP, lên đồ đi ăn thôi!", "Làm ván mới").   
+index.html
+
+Lưu ý nhỏ: Vì index.html đang gắn các thuộc tính data-i18n và chạy chung với app.js, nếu app.js tự động ghi đè text tiếng Việt lúc load trang thì bạn nhớ đồng bộ lại phần dictionary trong app.js nhé. Bạn gửi thêm file app.js nếu muốn mình sửa luôn cho khớp 100%.
+
+
+Convert to PDF
+
+
+
+
+
+
+Gemini is AI and can make mistakes.
+
+Convert chat to PDF
+Convert chat to PDF
+Open this chat in Acrobat
+Analyzing
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -17,7 +83,7 @@
   <div class="phone-shell" id="appShell">
     <header class="sticky top-0 z-40 px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5" style="background: #E4F1C3; border-bottom: 2.5px solid var(--ink);">
       <div class="flex items-center gap-1.5 min-w-0">
-        <button id="rerollNameBtn" type="button" title="Đổi tên foodie ngẫu nhiên" data-i18n-title="reroll_title" class="neo-pill px-3 py-1.5 text-xs flex items-center gap-1.5 truncate max-w-[175px]" style="background: var(--highlight); color: var(--ink);">
+        <button id="rerollNameBtn" type="button" title="Đổi tên ngẫu nhiên" data-i18n-title="reroll_title" class="neo-pill px-3 py-1.5 text-xs flex items-center gap-1.5 truncate max-w-[175px]" style="background: var(--highlight); color: var(--ink);">
           <span id="userAvatarEmoji">🍜</span>
           <span id="userNicknameLabel" class="truncate font-black">Phở Tái Không Hành</span>
         </button>
@@ -56,7 +122,7 @@
               </div>
             </div>
             <p class="mt-2.5 text-sm font-bold text-[#3D312B] leading-snug" data-i18n-html="s1_sub">
-              Hết cảnh "ăn gì cũng được" — <span class="kw-highlight">Lọc dị ứng</span>, <span class="kw-highlight">Thả món</span> rồi <span class="kw-highlight">Chém loại trừ</span> trong 60 giây!
+              Bỏ vụ "ăn gì cũng được" đi. <span class="kw-highlight">Lọc đồ kiêng</span>, <span class="kw-highlight">lên món</span>, rồi <span class="kw-highlight">chém bớt</span> cho lẹ!
             </p>
           </div>
           <div class="h-2.5 brand-gradient"></div>
@@ -67,28 +133,28 @@
           <div class="flex items-center justify-between gap-2">
             <div class="text-sm font-black flex items-center gap-1.5">
               <span>📍</span>
-              <span data-i18n="loc_title">Vị trí tìm quán (Chủ phòng)</span>
+              <span data-i18n="loc_title">Khu vực tìm quán</span>
             </div>
             <span id="roomLocationStatusBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-[#221814] bg-[#FAF6EC]">Chưa chọn</span>
           </div>
           <div id="hostLocationControls" class="space-y-2">
             <button id="shareGpsBtn" type="button" class="neo-btn w-full py-2.5 px-3 text-sm flex items-center justify-center gap-2" style="background: var(--highlight); color: var(--ink);">
               <span>🎯</span>
-              <span data-i18n="loc_gps_btn">Chia sẻ vị trí hiện tại (GPS)</span>
+              <span data-i18n="loc_gps_btn">Lấy vị trí hiện tại</span>
             </button>
             <div class="flex gap-1.5">
-              <input id="manualLocationInput" type="text" data-i18n-placeholder="loc_manual_ph" class="flex-1 px-3 py-2 text-xs font-bold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="Hoặc nhập khu vực (VD: Quận 7, Bình Thạnh)..." />
+              <input id="manualLocationInput" type="text" data-i18n-placeholder="loc_manual_ph" class="flex-1 px-3 py-2 text-xs font-bold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="Hoặc gõ tên quận (VD: Quận 7, Bình Thạnh)..." />
               <button id="saveManualLocationBtn" type="button" class="px-3.5 py-2 text-xs font-black rounded-xl border-2 border-[#221814] bg-[#E4F1C3]" data-i18n="loc_save_btn">Lưu</button>
             </div>
           </div>
           <p id="guestLocationHint" class="hidden text-xs font-bold text-[#5C504A]" data-i18n="loc_guest_hint">
-            Chủ phòng sẽ chia sẻ vị trí để cả nhóm mở Google Maps tìm quán gần nhất.
+            Chủ phòng đang chọn khu vực để lát tìm quán gần nhất.
           </p>
         </div>
 
         <div class="text-center space-y-2.5">
           <div class="flex items-center justify-center gap-2">
-            <h2 class="text-xl font-black" id="participantCountHeading">Đã có 1 người tham gia</h2>
+            <h2 class="text-xl font-black" id="participantCountHeading">1 người trong phòng</h2>
             <button id="simJoinBtn" type="button" class="neo-pill px-2.5 py-1 text-xs bg-[#FAF6EC] hover:bg-[#FFD23F]" data-i18n="sim_join">+ Thêm bạn</button>
           </div>
           <div id="participantPills" class="flex flex-wrap justify-center gap-2 px-1"></div>
@@ -97,7 +163,7 @@
         <div id="hostQrSection" class="flex flex-col items-center gap-3 pt-1">
           <div class="neo-card p-3.5 bg-white flex flex-col items-center">
             <div id="roomQrContainer" class="w-[164px] h-[164px] rounded-lg overflow-hidden flex items-center justify-center bg-white"></div>
-            <span class="mt-2 text-xs font-extrabold text-[#3D312B]" data-i18n="qr_hint">Quét QR để vào phòng cùng hội bạn</span>
+            <span class="mt-2 text-xs font-extrabold text-[#3D312B]" data-i18n="qr_hint">Đưa mã này cho tụi bạn quét vào phòng</span>
           </div>
 
           <button id="copyRoomLinkBtn" type="button" class="neo-btn w-full py-3 px-4 flex items-center justify-between gap-2 text-sm" style="background: var(--highlight); color: var(--ink);">
@@ -110,18 +176,18 @@
           <div class="w-24 h-24 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#221814]/30 bg-[#E4F1C3]/60">
             <img src="./assets/chimpanzee.gif" alt="Waiting for more people" class="w-20 h-20 object-contain" />
           </div>
-          <div class="text-xl font-black leading-tight" style="color: var(--ink);" data-i18n="s1_waiting_more">Đang chờ thêm người tham gia...</div>
-          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s1_waiting_more_sub">Rủ thêm hội bạn quét mã QR trên màn hình Chủ phòng nhé!</p>
+          <div class="text-xl font-black leading-tight" style="color: var(--ink);" data-i18n="s1_waiting_more">Đang đợi thêm người...</div>
+          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s1_waiting_more_sub">Kêu tụi nó quét mã QR bên máy chủ phòng lẹ đi!</p>
         </div>
       </div>
 
       <div class="pt-2">
         <button id="startRoomBtn" type="button" class="neo-btn w-full py-4 text-lg text-white flex items-center justify-center gap-2" style="background: var(--accent);">
-          <span data-i18n="s1_start">Đủ người rồi — Bắt đầu!</span>
+          <span data-i18n="s1_start">Đủ kèo rồi, vô luôn!</span>
           <span>🚀</span>
         </button>
         <div id="guestWaitingHostBanner" class="hidden neo-card-sm w-full py-4 px-4 text-center text-base font-black bg-[#FAF6EC] text-[#3D312B]">
-          ⏳ <span data-i18n="s1_wait_host">Đang chờ chủ phòng (Host) bấm Bắt đầu...</span>
+          ⏳ <span data-i18n="s1_wait_host">Đang đợi chủ phòng bấm bắt đầu...</span>
         </div>
       </div>
     </section>
@@ -131,14 +197,14 @@
       <div class="space-y-4">
         <div class="neo-card p-4 space-y-3">
           <div>
-            <span class="neo-pill px-2.5 py-0.5 text-xs bg-[#FFD23F] inline-block mb-1.5" data-i18n="step2_tag">BƯỚC 1/3 • LỌC AN TOÀN</span>
-            <h2 class="text-2xl font-black leading-tight" data-i18n-html="s2_title">Bạn có <span class="text-[#D92B3A]">DỊ ỨNG</span> hoặc <span class="text-[#D92B3A]">KIÊNG</span> gì không?</h2>
-            <p class="text-sm font-bold text-[#4A3F3A] mt-1" data-i18n="s2_desc">Hệ thống sẽ tự loại bỏ món dính dị ứng & lọc theo ghi chú ở bước sau.</p>
+            <span class="neo-pill px-2.5 py-0.5 text-xs bg-[#FFD23F] inline-block mb-1.5" data-i18n="step2_tag">BƯỚC 1/3 • ĐỒ KIÊNG</span>
+            <h2 class="text-2xl font-black leading-tight" data-i18n-html="s2_title">Có bị <span class="text-[#D92B3A]">dị ứng</span> hay <span class="text-[#D92B3A]">kiêng</span> gì không?</h2>
+            <p class="text-sm font-bold text-[#4A3F3A] mt-1" data-i18n="s2_desc">Món nào dính mấy cái này tụi mình giấu bớt cho đỡ phải né.</p>
           </div>
 
           <div class="relative">
             <button id="allergyDropdownTrigger" type="button" class="w-full neo-card-sm px-3.5 py-3.5 flex items-center justify-between text-left bg-white">
-              <span id="allergyDropdownLabel" class="text-base font-black text-[#221814] truncate" data-i18n="s2_dropdown_placeholder">Chọn dị ứng / món kiêng...</span>
+              <span id="allergyDropdownLabel" class="text-base font-black text-[#221814] truncate" data-i18n="s2_dropdown_placeholder">Chọn mấy thứ không ăn được...</span>
               <span id="allergyDropdownChevron" class="font-black text-base transition-transform">▼</span>
             </button>
 
@@ -147,10 +213,10 @@
               <div class="pt-2 border-t-2 border-dashed border-[#221814]/20">
                 <label class="flex items-center gap-2 text-sm font-extrabold cursor-pointer select-none mb-2">
                   <input type="checkbox" id="otherAllergyCheck" class="w-4 h-4 accent-[#D92B3A]" />
-                  <span data-i18n="s2_other_label">Khác (tự nhập thêm)</span>
+                  <span data-i18n="s2_other_label">Món khác (tự gõ)</span>
                 </label>
                 <div id="otherAllergyInputWrap" class="hidden flex gap-1.5">
-                  <input id="otherAllergyInput" type="text" data-i18n-placeholder="s2_other_ph" class="flex-1 px-3 py-2 text-sm font-bold rounded-lg border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="VD: Hành lá, rau mùi, mè..." />
+                  <input id="otherAllergyInput" type="text" data-i18n-placeholder="s2_other_ph" class="flex-1 px-3 py-2 text-sm font-bold rounded-lg border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="VD: Hành lá, ngò, mè..." />
                   <button id="addOtherAllergyBtn" type="button" class="px-4 py-2 text-sm font-black rounded-lg border-2 border-[#221814] bg-[#FFD23F]">+</button>
                 </div>
               </div>
@@ -161,15 +227,15 @@
         </div>
 
         <div class="neo-card p-4 space-y-2" style="background: var(--highlight);">
-          <label for="dietaryNotesInput" class="block text-lg font-black" data-i18n="s2_notes_title">Ghi chú sở thích / kiêng cữ</label>
-          <textarea id="dietaryNotesInput" rows="3" data-i18n-placeholder="s2_notes_ph" class="w-full p-3 text-sm font-bold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none resize-none" placeholder="VD: Thèm đồ nước, không ăn bò, không ăn cay, ăn chay..."></textarea>
+          <label for="dietaryNotesInput" class="block text-lg font-black" data-i18n="s2_notes_title">Note thêm (nếu có)</label>
+          <textarea id="dietaryNotesInput" rows="3" data-i18n-placeholder="s2_notes_ph" class="w-full p-3 text-sm font-bold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none resize-none" placeholder="VD: Thèm đồ nước, không ăn cay, nay ăn chay..."></textarea>
         </div>
       </div>
 
       <div class="flex gap-3 pt-2">
         <button id="s2BackBtn" type="button" class="neo-btn px-5 py-4 text-base bg-[#FAF6EC]" data-i18n="back">Quay lại</button>
         <button id="s2NextBtn" type="button" class="neo-btn flex-1 py-4 text-base text-white" style="background: var(--accent);">
-          <span id="s2NextBtnLabel" data-i18n="s2_next_skip">Đi tiếp / Không chọn ➔</span>
+          <span id="s2NextBtnLabel" data-i18n="s2_next_skip">Bỏ qua, đi tiếp ➔</span>
         </button>
       </div>
     </section>
@@ -178,15 +244,15 @@
     <section id="screen-3" class="screen-container px-4 pb-6 pt-2 justify-between gap-3">
       <div class="space-y-3.5">
         <div class="px-1">
-          <span class="neo-pill px-2.5 py-0.5 text-xs bg-[#FFD23F] inline-block mb-1" data-i18n="step3_tag">BƯỚC 2/3 • THẢ MÓN BẠN THÈM</span>
-          <h2 class="text-2xl font-black leading-tight" data-i18n-html="s3_hero_title">Chọn ít nhất <span class="text-[#D92B3A]">1 MÓN</span> bạn muốn ăn!</h2>
+          <span class="neo-pill px-2.5 py-0.5 text-xs bg-[#FFD23F] inline-block mb-1" data-i18n="step3_tag">BƯỚC 2/3 • LÊN MÓN</span>
+          <h2 class="text-2xl font-black leading-tight" data-i18n-html="s3_hero_title">Quăng vô ít nhất <span class="text-[#D92B3A]">1 món</span> đang thèm đi</h2>
         </div>
 
         <div class="relative z-30">
           <button id="myListDropdownBtn" type="button" class="neo-btn w-full px-4 py-3 flex items-center justify-between text-base" style="background: var(--highlight); color: var(--ink);">
             <span class="flex items-center gap-2 font-black">
               <span>🍽️</span>
-              <span id="myListCountLabel">Món bạn đã thêm (0)</span>
+              <span id="myListCountLabel">Món đã chọn (0)</span>
             </span>
             <span id="myListChevron" class="text-sm font-black transition-transform">▼</span>
           </button>
@@ -195,24 +261,24 @@
 
         <div class="neo-card p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h3 class="text-lg font-black" data-i18n="s3_suggestions">Gợi ý phù hợp cho bạn</h3>
-            <span id="filterStatusBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-[#221814] bg-[#E4F1C3]">An toàn 100%</span>
+            <h3 class="text-lg font-black" data-i18n="s3_suggestions">Gợi ý nhanh</h3>
+            <span id="filterStatusBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-[#221814] bg-[#E4F1C3]">Đã lọc đồ kiêng</span>
           </div>
           <div id="suggestedDishesGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
         <div class="neo-card p-3.5 space-y-2.5">
-          <h3 class="text-base font-black" data-i18n="s3_custom_title">Hoặc tự nhập món bạn thèm</h3>
+          <h3 class="text-base font-black" data-i18n="s3_custom_title">Không thấy món? Tự gõ luôn</h3>
           <div class="flex gap-2.5 items-stretch">
             <div class="w-24 h-20 shrink-0 rounded-xl border-2 border-[#221814] overflow-hidden bg-[#E4F1C3] relative">
               <img id="customDishPreviewImg" src="" alt="Preview" class="w-full h-full object-cover" />
               <span id="customImgTag" class="absolute bottom-0.5 right-0.5 text-[10px] font-black px-1.5 py-0.5 rounded bg-[#221814]/85 text-white">Auto</span>
             </div>
             <div class="flex-1 flex flex-col justify-between gap-1.5">
-              <input id="customDishNameInput" type="text" data-i18n-placeholder="s3_custom_ph" class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-[#221814] bg-white focus:outline-none" placeholder="VD: Bún bò, Gà rán, Lẩu..." />
+              <input id="customDishNameInput" type="text" data-i18n-placeholder="s3_custom_ph" class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-[#221814] bg-white focus:outline-none" placeholder="Gõ tên món (VD: Bún bò, Gà rán...)" />
               <div class="flex gap-1.5">
                 <label class="flex-1 cursor-pointer text-center py-2 px-2 text-xs font-extrabold rounded-lg border-2 border-[#221814] bg-[#FAF6EC] hover:bg-[#FFD23F] truncate">
-                  <span data-i18n="s3_upload_img">📷 Tải ảnh</span>
+                  <span data-i18n="s3_upload_img">📷 Chọn ảnh</span>
                   <input id="customDishFileInput" type="file" accept="image/*" class="hidden" />
                 </label>
                 <button id="addCustomDishBtn" type="button" class="px-4 py-2 text-sm font-black rounded-lg border-2 border-[#221814] bg-[#FFD23F] hover:brightness-95">
@@ -226,7 +292,7 @@
 
       <div class="flex gap-3 pt-1">
         <button id="s3BackBtn" type="button" class="neo-btn px-5 py-4 text-base bg-[#FAF6EC]" data-i18n="back">Quay lại</button>
-        <button id="s3NextBtn" type="button" class="neo-btn flex-1 py-4 text-base text-white" style="background: var(--accent);" data-i18n="s3_done">Chốt món — Đi tiếp ➔</button>
+        <button id="s3NextBtn" type="button" class="neo-btn flex-1 py-4 text-base text-white" style="background: var(--accent);" data-i18n="s3_done">Xong rồi, đi tiếp ➔</button>
       </div>
     </section>
 
@@ -237,14 +303,14 @@
           <img id="waitGif1" src="./assets/chimpanzee.gif" alt="Waiting" class="w-40 h-40 object-contain" />
         </div>
         <div class="space-y-1.5">
-          <h2 class="text-2xl font-black" id="s4CounterText">1 / 4 người đã thêm món</h2>
-          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s4_sub">Chờ cả nhóm chọn xong sẽ tự động sang vòng Chém!</p>
+          <h2 class="text-2xl font-black" id="s4CounterText">1 / 4 người chọn xong</h2>
+          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s4_sub">Đợi mấy đứa kia chọn xong là vô vòng chém liền.</p>
         </div>
         <div class="w-full h-4 rounded-full border-2 border-[#221814] bg-white overflow-hidden">
           <div id="s4ProgressBar" class="h-full brand-gradient transition-all duration-500" style="width: 25%;"></div>
         </div>
         <div id="s4MemberStatus" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
-        <button id="s4FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-2 text-sm bg-[#FFD23F]" data-i18n="skip_wait">⚡ Đủ người ngay (Demo)</button>
+        <button id="s4FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-2 text-sm bg-[#FFD23F]" data-i18n="skip_wait">⚡ Bỏ qua chờ (Demo)</button>
       </div>
     </section>
 
@@ -253,11 +319,11 @@
       <div class="space-y-3">
         <div class="neo-card p-4 flex items-center justify-between gap-2" style="background: var(--highlight);">
           <div>
-            <span class="text-xs font-black uppercase tracking-wide text-[#D92B3A]" data-i18n="step5_tag">BƯỚC 3/3 • VÒNG CHÉM LOẠI TRỪ</span>
+            <span class="text-xs font-black uppercase tracking-wide text-[#D92B3A]" data-i18n="step5_tag">BƯỚC 3/3 • CHÉM BỚT</span>
             <h2 class="text-xl font-black leading-tight mt-0.5 flex items-center gap-1.5">
-              <span>⚔️</span><span data-i18n="s5_title">CHÉM món bạn KHÔNG thích!</span>
+              <span>⚔️</span><span data-i18n="s5_title">Chém mấy món KHÔNG muốn ăn</span>
             </h2>
-            <p class="text-xs font-bold text-[#3D312B] mt-1" data-i18n="s5_desc">Bấm SLASH để loại món bạn ghét. Chừa lại ít nhất 1 món nhé!</p>
+            <p class="text-xs font-bold text-[#3D312B] mt-1" data-i18n="s5_desc">Bấm chém để loại thẳng tay. Nhớ chừa lại ít nhất 1 món đó!</p>
           </div>
           <span id="slashCountBadge" class="neo-pill px-3 py-1.5 text-sm bg-white shrink-0">0 ⚔️</span>
         </div>
@@ -266,7 +332,7 @@
 
       <div class="pt-2">
         <button id="s5DoneBtn" type="button" class="neo-btn w-full py-4 text-lg text-white flex items-center justify-center gap-2" style="background: var(--primary);">
-          <span data-i18n="s5_done">Chém xong — Chốt!</span><span>⚔️</span>
+          <span data-i18n="s5_done">Chém xong rồi, chốt!</span><span>⚔️</span>
         </button>
       </div>
     </section>
@@ -278,14 +344,14 @@
           <img id="waitGif2" src="./assets/chimpanzee.gif" alt="Waiting" class="w-40 h-40 object-contain" />
         </div>
         <div class="space-y-1.5">
-          <h2 class="text-2xl font-black" id="s6CounterText">1 / 4 người đã chém xong</h2>
-          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s6_sub">Đang tính HP còn lại — tự mở kết quả khi đủ người!</p>
+          <h2 class="text-2xl font-black" id="s6CounterText">1 / 4 người chém xong</h2>
+          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s6_sub">Đang đếm xem món nào còn sống, đủ người là hiện kết quả liền.</p>
         </div>
         <div class="w-full h-4 rounded-full border-2 border-[#221814] bg-white overflow-hidden">
           <div id="s6ProgressBar" class="h-full brand-gradient transition-all duration-500" style="width: 25%;"></div>
         </div>
         <div id="s6MemberStatus" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
-        <button id="s6FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-2 text-sm bg-[#FFD23F]" data-i18n="skip_wait">⚡ Đủ người ngay (Demo)</button>
+        <button id="s6FastForwardBtn" type="button" class="mt-2 neo-pill px-4 py-2 text-sm bg-[#FFD23F]" data-i18n="skip_wait">⚡ Bỏ qua chờ (Demo)</button>
       </div>
     </section>
 
@@ -293,8 +359,8 @@
     <section id="screen-7" class="screen-container px-4 pb-6 pt-2 justify-between gap-4">
       <div class="space-y-3.5">
         <div class="text-center pt-1">
-          <span class="neo-pill px-3.5 py-1 text-xs bg-[#FFD23F]" data-i18n="s7_badge">🏆 KẾT QUẢ CHUNG CUỘC</span>
-          <h2 id="s7WinnerHeading" class="mt-2 text-3xl font-black leading-tight" style="color: var(--ink);">Phở Bò is da winner!</h2>
+          <span class="neo-pill px-3.5 py-1 text-xs bg-[#FFD23F]" data-i18n="s7_badge">🏆 CHỐT KÈO</span>
+          <h2 id="s7WinnerHeading" class="mt-2 text-3xl font-black leading-tight" style="color: var(--ink);">Chốt kèo Phở Bò!</h2>
         </div>
 
         <div class="neo-card overflow-hidden">
@@ -306,14 +372,14 @@
           <div class="p-3.5 flex items-center justify-between gap-2 bg-[#FAF6EC]">
             <div>
               <div id="s7WinnerName" class="text-xl font-black">Phở Bò</div>
-              <div id="s7WinnerMeta" class="text-xs font-bold text-[#4A3F3A]">Bị chém ít nhất (0 lần chém)</div>
+              <div id="s7WinnerMeta" class="text-xs font-bold text-[#4A3F3A]">Ít bị chém nhất (0 nhát)</div>
             </div>
             <button id="replayJumpscareBtn" type="button" class="neo-pill px-3 py-1.5 text-xs bg-[#FFD23F]">🎉 Jumpscare</button>
           </div>
         </div>
 
         <div class="space-y-2">
-          <h3 class="text-sm font-black uppercase tracking-wider text-[#4A3F3A] px-1" data-i18n="s7_ranking_title">Top 3 món ít bị chém nhất</h3>
+          <h3 class="text-sm font-black uppercase tracking-wider text-[#4A3F3A] px-1" data-i18n="s7_ranking_title">Top 3 món sống sót</h3>
           <div id="s7RankingList" class="space-y-2"></div>
         </div>
       </div>
@@ -321,16 +387,16 @@
       <div class="space-y-2.5 pt-1">
         <div class="neo-card p-3.5 flex items-center justify-between gap-2.5 bg-white">
           <div class="min-w-0">
-            <div class="text-sm font-black truncate" id="mapTargetDishLabel">Tìm quán Phở Bò gần bạn</div>
+            <div class="text-sm font-black truncate" id="mapTargetDishLabel">Tìm quán Phở Bò quanh đây</div>
             <div class="text-xs font-bold text-[#4A3F3A] truncate" id="mapLocationSubLabel">TP. Hồ Chí Minh • Mở Google Maps</div>
           </div>
           <a id="goToMapBtn" href="https://www.google.com/maps/search/?api=1&query=Pho+Bo+gan+day" target="_blank" rel="noopener noreferrer" class="neo-btn px-4 py-3 text-sm text-white shrink-0 flex items-center gap-1.5" style="background: var(--primary);">
-            <span>📍</span><span data-i18n="go_to_map">Go to Map</span>
+            <span>📍</span><span data-i18n="go_to_map">Mở Maps</span>
           </a>
         </div>
 
         <div class="flex gap-2">
-          <button id="playAgainBtn" type="button" class="neo-btn w-full py-3.5 text-base bg-[#FAF6EC]" data-i18n="play_again">🔄 Chơi vòng mới</button>
+          <button id="playAgainBtn" type="button" class="neo-btn w-full py-3.5 text-base bg-[#FAF6EC]" data-i18n="play_again">🔄 Làm ván mới</button>
         </div>
       </div>
     </section>
@@ -339,10 +405,10 @@
     <div id="jumpscareModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(24, 20, 18, 0.88);">
       <div id="jumpscareCard" class="neo-card w-full max-w-[380px] overflow-hidden bg-[#FAF6EC] jumpscare-anim">
         <div class="py-2.5 px-4 brand-gradient text-center">
-          <span class="text-xs font-black uppercase tracking-widest text-white" data-i18n="jumpscare_banner">💥 CHỐT ĐƠN KHÔNG CÃI 💥</span>
+          <span class="text-xs font-black uppercase tracking-widest text-white" data-i18n="jumpscare_banner">💥 CHỐT KÈO KHÔNG CÃI 💥</span>
         </div>
         <div class="p-5 text-center space-y-4">
-          <h2 id="jumpscareTitle" class="text-3xl font-black leading-tight" style="color: var(--primary);">Phở Bò is da winner!</h2>
+          <h2 id="jumpscareTitle" class="text-3xl font-black leading-tight" style="color: var(--primary);">Chốt kèo Phở Bò!</h2>
           <div class="rounded-2xl border-3 border-[#221814] overflow-hidden shadow-[4px_4px_0px_#221814] h-52 bg-white">
             <img id="jumpscareImg" src="" alt="Winner" class="w-full h-full object-cover" />
           </div>
@@ -351,8 +417,8 @@
               <span>🔊</span><span id="jumpscareSfxText">Tiếng húp sụp sụp!</span>
             </button>
           </div>
-          <p id="jumpscareSubtitle" class="text-sm font-extrabold text-[#3D312B]">Sống sót với 100% HP — Cả nhóm triển ngay thôi!</p>
-          <button id="closeJumpscareBtn" type="button" class="neo-btn w-full py-4 text-base" style="background: var(--highlight); color: var(--ink);" data-i18n="view_ranking">🏆 Xem xếp hạng & Bản đồ</button>
+          <p id="jumpscareSubtitle" class="text-sm font-extrabold text-[#3D312B]">Còn nguyên 100% HP, lên đồ đi ăn thôi!</p>
+          <button id="closeJumpscareBtn" type="button" class="neo-btn w-full py-4 text-base" style="background: var(--highlight); color: var(--ink);" data-i18n="view_ranking">🏆 Xem bảng xếp hạng & Maps</button>
         </div>
       </div>
     </div>
@@ -365,7 +431,7 @@
           <button id="closeRtConfigBtn" type="button" class="neo-pill w-7 h-7 bg-white font-black text-xs">×</button>
         </div>
         <p class="text-xs font-medium text-[#5C504A]" data-i18n="rt_modal_desc">
-          Đã gắn sẵn Supabase Project của bạn. Khi mở qua link HTTPS (GitHub Pages / Netlify), bạn bè quét QR sẽ vào chung phòng realtime.
+          Đã nối sẵn Supabase. Mở bằng link HTTPS (GitHub Pages / Netlify) để tụi bạn quét QR vào chung phòng realtime.
         </p>
         <div class="space-y-2">
           <div>
@@ -390,3 +456,5 @@
   <script src="./app.js?v=11"></script>
 </body>
 </html>
+index.html
+Displaying index.html.
