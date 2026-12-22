@@ -22,10 +22,8 @@ CREATE TABLE IF NOT EXISTS public.ant_analytics_sessions (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Bật Row Level Security (RLS)
 ALTER TABLE public.ant_analytics_sessions ENABLE ROW LEVEL SECURITY;
 
--- Cho phép web game tự động ghi (INSERT/UPDATE) và web analytics.html đọc (SELECT) không cần đăng nhập
 DROP POLICY IF EXISTS "Allow anon read analytics" ON public.ant_analytics_sessions;
 CREATE POLICY "Allow anon read analytics"
   ON public.ant_analytics_sessions FOR SELECT
@@ -40,3 +38,7 @@ DROP POLICY IF EXISTS "Allow anon update analytics" ON public.ant_analytics_sess
 CREATE POLICY "Allow anon update analytics"
   ON public.ant_analytics_sessions FOR UPDATE
   TO anon USING (true) WITH CHECK (true);
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.ant_analytics_sessions TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';

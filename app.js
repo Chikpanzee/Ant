@@ -72,24 +72,24 @@ const SECTION_LABELS = {
 const I18N = {
   vi: {
     page_title: "Ăn't — Gamify what you get to eat",
-    reroll_title: 'Đổi tên ngẫu nhiên',
+    reroll_title: 'Đổi tên foodie ngẫu nhiên',
     hook: 'Gamify what you get to eat',
-    s1_sub: '<span class="kw-highlight">Né</span> đồ kiêng, <span class="kw-highlight">thêm</span> món thèm, <span class="kw-highlight">chém</span> món chê!',
+    s1_sub: 'Hết cảnh "ăn gì cũng được" — <span class="kw-highlight">Lọc dị ứng</span>, <span class="kw-highlight">Thả món</span> rồi <span class="kw-highlight">Chém loại trừ</span> trong 60 giây!',
     loc_title: 'Vị trí tìm quán (Chủ phòng)',
     loc_gps_btn: 'Chia sẻ vị trí hiện tại (GPS)',
     loc_manual_ph: 'Hoặc nhập khu vực (VD: Quận 7, Bình Thạnh)...',
     loc_save_btn: 'Lưu',
-    loc_guest_hint: 'Chủ phòng chia sẻ vị trí để tìm quán gần nhất.',
+    loc_guest_hint: 'Chủ phòng sẽ chia sẻ vị trí để cả nhóm mở Google Maps tìm quán gần nhất.',
     sim_join: '+ Thêm bạn',
-    qr_hint: 'Quét QR để vào!',
+    qr_hint: 'Quét QR để vào phòng cùng hội bạn',
     copy_btn: 'Copy',
-    s1_start: 'Đông đủ rồi, vào nhé!',
-    s1_wait_host: 'Đang chờ chủ phòng bắt đầu...',
+    s1_start: 'Đủ người rồi — Bắt đầu!',
+    s1_wait_host: 'Đang chờ chủ phòng (Host) bấm Bắt đầu...',
     s1_waiting_more: 'Đang chờ thêm người tham gia...',
-    s1_waiting_more_sub: 'Rủ thêm bạn quét mã QR trên màn nhé!',
+    s1_waiting_more_sub: 'Rủ thêm hội bạn quét mã QR trên màn hình Chủ phòng nhé!',
     step2_tag: 'BƯỚC 1/3 • LỌC AN TOÀN',
     s2_title: 'Bạn có <span class="text-[#D92B3A]">DỊ ỨNG</span> hoặc <span class="text-[#D92B3A]">KIÊNG</span> gì không?',
-    s2_desc: 'Hệ thống sẽ tự loại bỏ món dị ứng & lọc theo ghi chú ở bước sau.',
+    s2_desc: 'Hệ thống sẽ tự loại bỏ món dính dị ứng & lọc theo ghi chú ở bước sau.',
     s2_dropdown_placeholder: 'Chọn dị ứng / món kiêng...',
     s2_other_label: 'Khác (tự nhập thêm)',
     s2_other_ph: 'VD: Hành lá, rau mùi, mè...',
@@ -110,8 +110,8 @@ const I18N = {
     step5_tag: 'BƯỚC 3/3 • VÒNG CHÉM LOẠI TRỪ',
     s5_title: 'CHÉM món bạn KHÔNG thích!',
     s5_desc: 'Bấm SLASH để loại món bạn ghét. Chừa lại ít nhất 1 món nhé!',
-    s5_done: 'Chém xong - Chốt!',
-    s6_sub: 'Đang tính HP còn lại - tự mở kết quả khi đủ người!',
+    s5_done: 'Chém xong — Chốt!',
+    s6_sub: 'Đang tính HP còn lại — tự mở kết quả khi đủ người!',
     s7_badge: '🏆 KẾT QUẢ CHUNG CUỘC',
     s7_ranking_title: 'Top 3 món ít bị chém nhất',
     go_to_map: 'Go to Map',
@@ -129,21 +129,21 @@ const I18N = {
   },
   en: {
     page_title: "Ăn't — Gamify what you get to eat",
-    reroll_title: 'Reroll nickname',
+    reroll_title: 'Reroll funny foodie nickname',
     hook: 'Gamify what you get to eat',
-    s1_sub: '<span class="kw-highlight"> Skip</span> allergies, <span class="kw-highlight">add</span> cravings, <span class="kw-highlight">slash</span> the rest!',
+    s1_sub: 'End "anything is fine" — <span class="kw-highlight">Filter allergies</span>, <span class="kw-highlight">Pitch dishes</span>, and <span class="kw-highlight">Slash dislikes</span> in 60s!',
     loc_title: 'Search Area (Host Location)',
     loc_gps_btn: 'Share Current Location (GPS)',
     loc_manual_ph: 'Or type area (e.g. District 7, HCMC)...',
     loc_save_btn: 'Save',
-    loc_guest_hint: 'Host shares location to get accurate nearby spots.',
-    sim_join: '+ Invite Friend',
-    qr_hint: 'Scan QR to join!',
+    loc_guest_hint: 'Host shares location so everyone gets accurate nearby spots on Google Maps.',
+    sim_join: '+ Sim Friend',
+    qr_hint: 'Scan QR to join your squad room',
     copy_btn: 'Copy',
-    s1_start: 'Everyone ready — Start!',
+    s1_start: 'Squad ready — Start!',
     s1_wait_host: 'Waiting for the Host to start...',
     s1_waiting_more: 'Waiting for more people...',
-    s1_waiting_more_sub: "Tell your friends to scan the QR on the Host's screen!", 
+    s1_waiting_more_sub: "Tell your squad to scan the QR on the Host's screen!",
     step2_tag: 'STEP 1/3 • SAFETY FILTER',
     s2_title: 'Any <span class="text-[#D92B3A]">ALLERGIES</span> or <span class="text-[#D92B3A]">DISLIKES</span>?',
     s2_desc: 'We automatically filter out conflicting dishes & match your notes next.',
@@ -162,7 +162,7 @@ const I18N = {
     s3_upload_img: '📷 Photo',
     add: 'Add',
     s3_done: 'Lock Picks — Next ➔',
-    s4_sub: 'Waiting for everyone — auto move to Slash Arena!',
+    s4_sub: 'Waiting for everyone — auto-advances to Slash Arena!',
     skip_wait: '⚡ Complete Now (Demo)',
     step5_tag: 'STEP 3/3 • SLASH ARENA',
     s5_title: "SLASH dishes you DON'T want!",
@@ -280,7 +280,7 @@ const state = {
   ipHash: 'local_' + ROOM_SESSION.clientId.slice(2, 6),
   roundId: null,
   hostId: null,
-  hostLocation: null, // { type: 'gps'|'text', lat?, lng?, label }
+  hostLocation: null,
   isLive: false,
   rtStatus: 'connecting',
   supabaseClient: null,
@@ -309,6 +309,7 @@ const state = {
   finalRanking: [],
   selectedMapDish: null,
   waitTimer: null,
+  aiSuggestedDishes: null,
   // Standalone MVP Analytics (Auto-persisted to Supabase Postgres)
   analyticsSessionId: 's_' + URL_ROOM.code + '_' + ROOM_SESSION.clientId + '_' + Date.now().toString(36),
   analyticsSyncTimer: null,
@@ -316,7 +317,7 @@ const state = {
   screenEnterTime: Date.now(),
   sectionDwell: { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 },
   sectionClicks: { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0, P6: 0, P7: 0 },
-  remoteTelemetry: {}, // { [clientId]: { ipHash, deviceLabel, staySec, sectionDwell, sectionClicks, totalClicks, slashedCount, poolCount, usedAllergyFilter, addedCustomDish, clickedMap, tokensUsed } }
+  remoteTelemetry: {},
   events: [],
   usedAllergyFilter: false,
   addedCustomDish: false,
@@ -341,7 +342,6 @@ function loadPopularDishes() {
 
 function savePopularDishes() {
   try {
-    // Keep top 24 highest-scoring dishes to avoid bloating localStorage
     const entries = Object.values(state.popularDishes || {})
       .sort((a, b) => (b.avgHp * 2 + b.rounds * 10) - (a.avgHp * 2 + a.rounds * 10))
       .slice(0, 24);
@@ -384,7 +384,6 @@ function getCompactPopularDishesForSync() {
 function recordLeastSlashedDishes(ranking) {
   if (!Array.isArray(ranking) || ranking.length === 0) return;
   ranking.forEach((dish, idx) => {
-    // Record dishes that survived well (HP >= 65% or Top 2 least slashed)
     if (dish.hp < 65 && idx >= 2) return;
     const isCatalog = FOOD_CATALOG.some(c => c.id === dish.id);
     const cat = isCatalog ? FOOD_CATALOG.find(c => c.id === dish.id) : null;
@@ -511,7 +510,6 @@ function playSound(type) {
   } catch (e) {}
 }
 
-
 const DISH_SFX_LABELS = {
   sushi:   { vi: 'Tiếng đầu bếp cắt sushi!', en: 'Sushi Chef Knife Chops!' },
   soup:    { vi: 'Tiếng húp sụp sụp!', en: 'Noodle Slurp SFX!' },
@@ -554,10 +552,8 @@ function playDishJumpscareSound(dish) {
     const now = ctx.currentTime;
 
     if (sfxType === 'sushi') {
-      // 4 crisp sushi chef knife chops on wooden cutting board + wooden clack
       [0, 0.14, 0.27, 0.40].forEach((offset, idx) => {
         const t0 = now + offset;
-        // Sharp blade swish
         const noise = ctx.createBufferSource();
         noise.buffer = createNoiseBuffer(ctx, 0.06);
         const hp = ctx.createBiquadFilter();
@@ -569,7 +565,6 @@ function playDishJumpscareSound(dish) {
         noise.connect(hp); hp.connect(ng); ng.connect(ctx.destination);
         noise.start(t0); noise.stop(t0 + 0.055);
 
-        // Wooden board "tok!" thud
         const osc = ctx.createOscillator();
         const og = ctx.createGain();
         osc.type = 'triangle';
@@ -580,7 +575,6 @@ function playDishJumpscareSound(dish) {
         osc.connect(og); og.connect(ctx.destination);
         osc.start(t0 + 0.015); osc.stop(t0 + 0.095);
       });
-      // Finishing wooden hyoshigi clack
       const clack = ctx.createOscillator();
       const cg = ctx.createGain();
       clack.type = 'sine';
@@ -590,9 +584,7 @@ function playDishJumpscareSound(dish) {
       cg.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
       clack.connect(cg); cg.connect(ctx.destination);
       clack.start(now + 0.56); clack.stop(now + 0.7);
-
     } else if (sfxType === 'soup') {
-      // Two expressive noodle slurps ("sụp... sụppppp!")
       [0, 0.30].forEach((offset, idx) => {
         const t0 = now + offset;
         const dur = idx === 0 ? 0.24 : 0.42;
@@ -611,7 +603,6 @@ function playDishJumpscareSound(dish) {
         noise.connect(bp); bp.connect(g); g.connect(ctx.destination);
         noise.start(t0); noise.stop(t0 + dur);
       });
-      // Satisfied liquid lip-smack pop at the end
       const pop = ctx.createOscillator();
       const pg = ctx.createGain();
       pop.type = 'sine';
@@ -621,9 +612,7 @@ function playDishJumpscareSound(dish) {
       pg.gain.exponentialRampToValueAtTime(0.001, now + 0.84);
       pop.connect(pg); pg.connect(ctx.destination);
       pop.start(now + 0.74); pop.stop(now + 0.85);
-
     } else if (sfxType === 'hotpot') {
-      // Bubbling hotpot boil + steam hiss
       const steam = ctx.createBufferSource();
       steam.buffer = createNoiseBuffer(ctx, 0.9);
       const bp = ctx.createBiquadFilter();
@@ -648,9 +637,7 @@ function playDishJumpscareSound(dish) {
         b.connect(bg); bg.connect(ctx.destination);
         b.start(t0); b.stop(t0 + 0.075);
       }
-
     } else if (sfxType === 'fried') {
-      // Hot oil sizzling ("xèo xèo") + random crackle pops
       const sizzle = ctx.createBufferSource();
       sizzle.buffer = createNoiseBuffer(ctx, 0.95);
       const hp = ctx.createBiquadFilter();
@@ -675,9 +662,7 @@ function playDishJumpscareSound(dish) {
         crack.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
         crack.start(t0); crack.stop(t0 + 0.02);
       }
-
     } else if (sfxType === 'grill') {
-      // Charcoal grill sizzle + warm flame crackle
       const sizzle = ctx.createBufferSource();
       sizzle.buffer = createNoiseBuffer(ctx, 0.9);
       const bp = ctx.createBiquadFilter();
@@ -701,9 +686,7 @@ function playDishJumpscareSound(dish) {
         pop.connect(pg); pg.connect(ctx.destination);
         pop.start(t0); pop.stop(t0 + 0.025);
       }
-
     } else if (sfxType === 'vegan') {
-      // Clean Zen bell chime + crisp veggie chop
       [528, 1056].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
@@ -724,9 +707,7 @@ function playDishJumpscareSound(dish) {
       cg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
       chop.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
       chop.start(now + 0.25); chop.stop(now + 0.31);
-
     } else {
-      // Crunchy bite ("rộp rộp rộp!")
       [0, 0.19, 0.38].forEach((offset) => {
         const t0 = now + offset;
         const bite = ctx.createBufferSource();
@@ -744,7 +725,6 @@ function playDishJumpscareSound(dish) {
       });
     }
 
-    // Subtle celebratory sparkle chord underneath
     [523.25, 659.25, 783.99].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -770,7 +750,6 @@ function trackEvent(eventName, meta = {}) {
   };
   state.events.unshift(entry);
   if (state.events.length > 120) state.events.pop();
-
 }
 
 function buildMyTelemetrySnapshot() {
@@ -1095,7 +1074,6 @@ function syncPresenceParticipants() {
     }
   });
 
-  // 25-second Presence grace window prevents iOS Safari tab sleep from flickering player count
   const GRACE_MS = 25000;
   const list = [];
   Object.keys(state.presenceGraceMap).forEach(pid => {
@@ -1110,7 +1088,6 @@ function syncPresenceParticipants() {
   if (list.length > 0) {
     list.sort((a, b) => (b.isCreator ? 1 : 0) - (a.isCreator ? 1 : 0) || a.joinedAt - b.joinedAt || a.id.localeCompare(b.id));
 
-    // Prevent duplicate foodie names automatically
     const myIdx = list.findIndex(p => p.id === state.clientId);
     if (myIdx > 0 && state.me) {
       const earlierNames = new Set(list.slice(0, myIdx).map(p => p.vi));
@@ -1132,7 +1109,6 @@ function syncPresenceParticipants() {
 
     state.participants = list;
 
-    // Debounce Screen 1 re-render by 220ms so rapid joins don't flicker count
     if (state.currentScreen === 1) {
       clearTimeout(state.lobbyDebounceTimer);
       state.lobbyDebounceTimer = setTimeout(() => {
@@ -1237,7 +1213,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       syncPresenceParticipants();
     });
 
-    // Host location update
     ch.on('broadcast', { event: 'host_location' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || !payload.location) return;
       state.hostLocation = payload.location;
@@ -1245,7 +1220,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (state.currentScreen === 7 && state.selectedMapDish) updateMapTarget(state.selectedMapDish);
     });
 
-    // 1. Host starts the round with locked roster, roundId, and hostLocation
     ch.on('broadcast', { event: 'start_game' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || !payload.roundId) return;
       if (state.roundId === payload.roundId && state.currentScreen >= 2) return;
@@ -1264,13 +1238,13 @@ function connectSupabaseRealtime(customUrl, customKey) {
       state.poolDishes = [];
       state.mySlashedIds.clear();
       state.finalRanking = [];
+      state.aiSuggestedDishes = null;
       if (state.currentScreen === 1) {
         playSound('pop');
         goToScreen(2);
       }
     });
 
-    // 2. Player submits dishes -> Host collects ALL dishes & broadcasts progress_sync
     ch.on('broadcast', { event: 'submit_dishes' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || !payload.clientId) return;
       if (state.roundId && payload.roundId && payload.roundId !== state.roundId) return;
@@ -1286,7 +1260,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       }
     });
 
-    // 3. Player submits slashes -> Host collects & broadcasts progress_sync
     ch.on('broadcast', { event: 'submit_slashes' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || !payload.clientId) return;
       if (state.roundId && payload.roundId && payload.roundId !== state.roundId) return;
@@ -1302,7 +1275,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       }
     });
 
-    // 4. Waiting room progress sync
     ch.on('broadcast', { event: 'progress_sync' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || (state.roundId && payload.roundId !== state.roundId)) return;
       if (payload.phase === 4 && Array.isArray(payload.readyIds)) {
@@ -1314,7 +1286,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       }
     });
 
-    // 5. Canonical dish pool -> ALL players enter Screen 5 together
     ch.on('broadcast', { event: 'phase_slash' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || (state.roundId && payload.roundId !== state.roundId)) return;
       if (state.currentScreen >= 5) return;
@@ -1324,7 +1295,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       goToScreen(5);
     });
 
-    // 6. Canonical final ranking -> ALL players enter Screen 7 together
     ch.on('broadcast', { event: 'phase_results' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || (state.roundId && payload.roundId !== state.roundId)) return;
       if (state.currentScreen >= 7) return;
@@ -1334,7 +1304,6 @@ function connectSupabaseRealtime(customUrl, customKey) {
       goToScreen(7);
     });
 
-    // 6.5 Sync request for waking / late-reconnecting iOS & Android clients
     ch.on('broadcast', { event: 'sync_request' }, ({ payload }) => {
       if (!isSameRoom(payload) || !isHost()) return;
       if (payload && payload.senderId === state.clientId) return;
@@ -1352,14 +1321,12 @@ function connectSupabaseRealtime(customUrl, customKey) {
       }
     });
 
-    // 6.7 Popular least-slashed dishes sync across players
     ch.on('broadcast', { event: 'popular_dishes_sync' }, ({ payload }) => {
       if (!isSameRoom(payload) || !payload || !payload.popularDishes) return;
       mergePopularDishes(payload.popularDishes);
       if (state.currentScreen === 3) renderScreen3();
     });
 
-    // 7. Host resets room for a new round (flush old round to DB & start fresh analyticsSessionId)
     ch.on('broadcast', { event: 'play_again' }, ({ payload }) => {
       if (!isSameRoom(payload)) return;
       syncAnalyticsToSupabase(false);
@@ -1371,6 +1338,7 @@ function connectSupabaseRealtime(customUrl, customKey) {
       state.usedAllergyFilter = false;
       state.addedCustomDish = false;
       state.clickedMap = false;
+      state.aiSuggestedDishes = null;
       state.lastHostPhase = null;
       state.lastHostPayload = null;
       state.roundId = null;
@@ -1636,7 +1604,7 @@ function renderScreen2() {
   }
 }
 
-// --- SCREEN 3: STRICT ALLERGY + NOTE FILTERING ---
+// --- SCREEN 3: STRICT ALLERGY + NOTE FILTERING + GPT-6 LUNA ---
 function matchAccurateDishImage(text) {
   const normalized = stripVn(text);
   if (!normalized) return FOOD_CATALOG[0].img;
@@ -1654,7 +1622,6 @@ function matchAccurateDishImage(text) {
 function getFilteredSuggestions() {
   const noteNorm = stripVn(state.notes);
 
-  // Extract negative constraints from notes (VI & EN)
   const negRules = [
     { patterns: ['khong an bo', 'ko an bo', 'khong bo', 'ko bo', 'kieng bo', 'tranh bo', 'no beef'], tag: 'bo' },
     { patterns: ['khong an heo', 'ko an heo', 'khong heo', 'ko heo', 'kieng heo', 'no pork'], tag: 'heo' },
@@ -1676,7 +1643,6 @@ function getFilteredSuggestions() {
   const wantsVegan = (noteNorm.includes('an chay') || noteNorm.includes('do chay') || noteNorm.includes('vegan') || noteNorm.includes('vegetarian'))
     && !noteNorm.includes('khong an chay') && !noteNorm.includes('ko an chay');
 
-  // Positive preference tags in notes for ranking
   const prefChecks = [
     { patterns: ['do nuoc', 'mon nuoc', 'soup', 'broth', 'noodle', 'bun', 'pho', 'lau'], tag: 'nuoc' },
     { patterns: ['mon kho', 'do kho', 'dry', 'com', 'rice'], tag: 'kho' },
@@ -1691,7 +1657,6 @@ function getFilteredSuggestions() {
     if (!excludedTags.has(p.tag) && p.patterns.some(k => noteNorm.includes(k))) preferredTags.add(p.tag);
   });
 
-  // Merge catalog + popular least-slashed custom dishes from previous rounds
   const catalogIds = new Set(FOOD_CATALOG.map(d => d.id));
   const popularExtra = Object.values(state.popularDishes || {})
     .filter(p => !catalogIds.has(p.id) && (p.avgHp || 0) >= 65)
@@ -1709,11 +1674,9 @@ function getFilteredSuggestions() {
   const combinedCatalog = [...FOOD_CATALOG, ...popularExtra];
 
   const safe = combinedCatalog.filter(dish => {
-    // 1. Standard allergies
     for (const a of state.selectedAllergies) {
       if (dish.allergens.includes(a)) return false;
     }
-    // 2. Custom allergies
     for (const custom of state.customAllergies) {
       const c = stripVn(custom);
       if (!c) continue;
@@ -1721,16 +1684,13 @@ function getFilteredSuggestions() {
       if (dish.keywords.some(k => stripVn(k).includes(c) || c.includes(stripVn(k)))) return false;
       if (dish.tags.some(tg => tg === c)) return false;
     }
-    // 3. Vegan filter
     if (wantsVegan && !dish.tags.includes('chay')) return false;
-    // 4. Negative constraints in note
     for (const ex of excludedTags) {
       if (dish.tags.includes(ex)) return false;
     }
     return true;
   });
 
-  // Sort safe dishes: note preference first, then least-slashed crowd popularity
   safe.sort((a, b) => {
     const prefA = preferredTags.size > 0 ? a.tags.filter(tg => preferredTags.has(tg)).length : 0;
     const prefB = preferredTags.size > 0 ? b.tags.filter(tg => preferredTags.has(tg)).length : 0;
@@ -1776,23 +1736,77 @@ function renderMyAddedListDropdown() {
   });
 }
 
+async function fetchLunaRecommendations() {
+  const hasFreeText = state.notes.trim().length > 0 || state.customAllergies.length > 0;
+  if (!hasFreeText) {
+    state.aiSuggestedDishes = null;
+    state.tokensUsedSession = 0;
+    return;
+  }
+
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return;
+
+  try {
+    const res = await fetch(`${creds.url.replace(/\/$/, '')}/functions/v1/recommend-food`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${creds.key}`,
+        'apikey': creds.key
+      },
+      body: JSON.stringify({
+        allergies: Array.from(state.selectedAllergies),
+        customAllergies: state.customAllergies,
+        notes: state.notes,
+        catalog: FOOD_CATALOG,
+        lang: state.lang
+      })
+    });
+
+    if (!res.ok) throw new Error('Luna API failed');
+    const data = await res.json();
+
+    const catalogById = Object.fromEntries(FOOD_CATALOG.map(d => [d.id, d]));
+    const sorted = (data.sorted_safe_ids || []).map(id => catalogById[id]).filter(Boolean);
+
+    const bonus = (data.bonus_dishes || []).map((b, i) => ({
+      id: `ai_${Date.now()}_${i}`,
+      vi: b.vi,
+      en: b.en || b.vi,
+      img: matchAccurateDishImage(b.vi),
+      allergens: [],
+      tags: [],
+      sfx: detectDishSfxType(b)
+    }));
+
+    state.aiSuggestedDishes = [...sorted, ...bonus];
+    state.tokensUsedSession += (data.tokens_used || 0);
+    syncAnalyticsToSupabase(false);
+  } catch (err) {
+    console.warn('Luna fallback:', err);
+    state.aiSuggestedDishes = null;
+  }
+}
+
 function renderScreen3() {
   renderMyAddedListDropdown();
 
-  const suggestions = getFilteredSuggestions();
-  const filteredOut = FOOD_CATALOG.length - suggestions.length;
+  const suggestions = state.aiSuggestedDishes !== null
+    ? state.aiSuggestedDishes
+    : getFilteredSuggestions();
+  const filteredOut = Math.max(0, FOOD_CATALOG.length - suggestions.length);
   const badge = document.getElementById('filterStatusBadge');
-  if (filteredOut > 0) {
+  if (state.aiSuggestedDishes !== null) {
+    badge.textContent = state.lang === 'vi' ? '🤖 Đã lọc bằng Luna AI' : '🤖 Sorted by Luna AI';
+    badge.style.background = '#FFD23F';
+  } else if (filteredOut > 0) {
     badge.textContent = state.lang === 'vi' ? `Đã lọc ${filteredOut} món không hợp` : `Filtered ${filteredOut} unsafe`;
     badge.style.background = '#FFD23F';
   } else {
     badge.textContent = state.lang === 'vi' ? 'An toàn 100% • 0 token' : '100% Safe • 0 token';
     badge.style.background = '#E4F1C3';
   }
-
-  const hasFreeText = (state.notes.trim().length > 0 || state.customAllergies.length > 0);
-  state.tokensUsedSession = hasFreeText ? 165 : 0;
-  state.tokensSavedSession = 1450 - state.tokensUsedSession;
 
   const grid = document.getElementById('suggestedDishesGrid');
   grid.innerHTML = '';
@@ -1811,15 +1825,18 @@ function renderScreen3() {
   } else {
     suggestions.slice(0, 6).forEach(dish => {
       const isAdded = state.myAddedDishes.some(x => x.id === dish.id);
+      const isAiBonus = String(dish.id).startsWith('ai_');
       const card = document.createElement('div');
       card.className = 'neo-card-sm overflow-hidden bg-white flex flex-col justify-between';
       card.innerHTML = `
         <div>
           <div class="relative h-24 overflow-hidden border-b-2 border-[#221814] bg-[#E4F1C3]">
             <img src="${dish.img}" alt="${dishName(dish)}" class="w-full h-full object-cover" />
-            ${state.popularDishes[dish.id] && state.popularDishes[dish.id].avgHp >= 65
-              ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full border border-[#221814] bg-[#FFD23F] text-[10px] font-black text-[#221814]">🔥 ${state.lang === 'vi' ? 'Ít bị chém' : 'Crowd Fave'} ${state.popularDishes[dish.id].avgHp}%</span>`
-              : ''}
+            ${isAiBonus
+              ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full border border-[#221814] bg-[#BAE6FD] text-[10px] font-black text-[#221814]">🤖 AI Pick</span>`
+              : (state.popularDishes[dish.id] && state.popularDishes[dish.id].avgHp >= 65
+                ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full border border-[#221814] bg-[#FFD23F] text-[10px] font-black text-[#221814]">🔥 ${state.lang === 'vi' ? 'Ít bị chém' : 'Crowd Fave'} ${state.popularDishes[dish.id].avgHp}%</span>`
+                : '')}
           </div>
           <div class="p-2 pb-1.5">
             <div class="text-sm font-black leading-tight line-clamp-2">${dishName(dish)}</div>
@@ -1936,7 +1953,6 @@ function startWaitingRoom(screenNum) {
     return;
   }
 
-  // Demo Mode simulation
   const total = state.participants.length;
   let doneCount = 1;
 
@@ -2006,7 +2022,6 @@ function buildAggregatedDishPool() {
     return;
   }
 
-  // Demo Mode fallback
   const safe = getFilteredSuggestions();
   const baseSafe = safe.length > 0 ? safe : FOOD_CATALOG;
   const userPicks = state.myAddedDishes.length > 0 ? state.myAddedDishes : baseSafe.slice(0, 2);
@@ -2263,7 +2278,6 @@ function initParticipants(forceDemoBots = false) {
 }
 
 function wireEvents() {
-  // Reroll foodie name
   document.getElementById('rerollNameBtn').addEventListener('click', () => {
     playSound('pop');
     const taken = new Set(state.participants.map(p => p.vi));
@@ -2278,14 +2292,12 @@ function wireEvents() {
     showToast(`${pick.emoji} ${memberName(state.me)}`);
   });
 
-  // Sound toggle
   document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
     state.soundOn = !state.soundOn;
     e.currentTarget.textContent = state.soundOn ? '🔊' : '🔇';
     trackEvent('toggle_sound', { enabled: state.soundOn });
   });
 
-  // Language switch
   document.getElementById('langToggleBtn').addEventListener('click', () => {
     playSound('pop');
     state.lang = state.lang === 'vi' ? 'en' : 'vi';
@@ -2293,7 +2305,6 @@ function wireEvents() {
     applyTranslations();
   });
 
-  // Host Location: GPS Share
   document.getElementById('shareGpsBtn').addEventListener('click', () => {
     if (!isHost()) return;
     playSound('pop');
@@ -2332,7 +2343,6 @@ function wireEvents() {
     );
   });
 
-  // Host Location: Manual Area Input
   document.getElementById('saveManualLocationBtn').addEventListener('click', () => {
     if (!isHost()) return;
     const inp = document.getElementById('manualLocationInput');
@@ -2349,7 +2359,6 @@ function wireEvents() {
     showToast(state.lang === 'vi' ? `Đã đặt khu vực: ${val} 📍` : `Set search area: ${val} 📍`);
   });
 
-  // Simulate join / Invite
   document.getElementById('simJoinBtn').addEventListener('click', () => {
     playSound('pop');
     if (state.isLive) { document.getElementById('copyRoomLinkBtn').click(); return; }
@@ -2364,7 +2373,6 @@ function wireEvents() {
     renderScreen1();
   });
 
-  // Copy room link
   document.getElementById('copyRoomLinkBtn').addEventListener('click', () => {
     playSound('pop');
     const link = document.getElementById('roomLinkText').textContent;
@@ -2382,7 +2390,6 @@ function wireEvents() {
     showToast(state.lang === 'vi' ? 'Đã copy link phòng! Gửi hội bạn ngay 🔗' : 'Room link copied! Share with friends 🔗');
   });
 
-  // Screen 1 -> 2 (Host locks roster & roundId)
   document.getElementById('startRoomBtn').addEventListener('click', () => {
     if (!isHost()) return;
     playSound('pop');
@@ -2390,6 +2397,7 @@ function wireEvents() {
     state.liveSlashSubmissions = {};
     state.liveDishReadyIds = [];
     state.liveSlashReadyIds = [];
+    state.aiSuggestedDishes = null;
     trackEvent('start_game', { players: state.participants.length, live: state.isLive });
     if (state.isLive) {
       const roundId = 'r_' + Date.now();
@@ -2407,7 +2415,6 @@ function wireEvents() {
     goToScreen(2);
   });
 
-  // Screen 2 Dropdown & Other
   document.getElementById('allergyDropdownTrigger').addEventListener('click', () => {
     playSound('pop');
     const menu = document.getElementById('allergyDropdownMenu');
@@ -2433,18 +2440,28 @@ function wireEvents() {
     state.notes = e.target.value;
   });
 
-  // Screen 2 Nav
+  // Screen 2 Nav (Triggers GPT-6 Luna Edge Function when free-text notes/allergies exist)
   document.getElementById('s2BackBtn').addEventListener('click', () => goToScreen(1));
-  document.getElementById('s2NextBtn').addEventListener('click', () => {
+  document.getElementById('s2NextBtn').addEventListener('click', async () => {
     playSound('pop');
     trackEvent('submit_allergies', {
       count: state.selectedAllergies.size + state.customAllergies.length,
       has_notes: state.notes.trim().length > 0
     });
+
+    const btn = document.getElementById('s2NextBtn');
+    const label = document.getElementById('s2NextBtnLabel');
+    const prevText = label.textContent;
+    btn.disabled = true;
+    label.textContent = state.lang === 'vi' ? '🤖 Luna đang lọc món...' : '🤖 Luna is sorting...';
+
+    await fetchLunaRecommendations();
+
+    btn.disabled = false;
+    label.textContent = prevText;
     goToScreen(3);
   });
 
-  // Screen 3 Top Dropdown
   document.getElementById('myListDropdownBtn').addEventListener('click', () => {
     playSound('pop');
     const panel = document.getElementById('myListDropdownPanel');
@@ -2453,7 +2470,6 @@ function wireEvents() {
     chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
   });
 
-  // Screen 3 Custom Dish & Photo Upload
   document.getElementById('customDishNameInput').addEventListener('input', (e) => {
     if (!state.uploadedCustomImg) {
       document.getElementById('customDishPreviewImg').src = matchAccurateDishImage(e.target.value);
@@ -2518,12 +2534,11 @@ function wireEvents() {
     renderScreen3();
   });
 
-  // Screen 3 Nav
   document.getElementById('s3BackBtn').addEventListener('click', () => goToScreen(2));
   document.getElementById('s3NextBtn').addEventListener('click', () => {
     playSound('pop');
     if (state.myAddedDishes.length === 0) {
-      const safe = getFilteredSuggestions();
+      const safe = state.aiSuggestedDishes !== null ? state.aiSuggestedDishes : getFilteredSuggestions();
       if (safe.length > 0) {
         state.myAddedDishes.push({ ...safe[0] });
         showToast(state.lang === 'vi' ? `Tự động thêm ${safe[0].vi} cho bạn!` : `Auto-added ${safe[0].en}!`);
@@ -2536,7 +2551,6 @@ function wireEvents() {
     goToScreen(4);
   });
 
-  // Waiting fast-forward (Demo & Host-only Live)
   document.getElementById('s4FastForwardBtn').addEventListener('click', () => {
     if (state.isLive && !isHost()) return;
     if (state.waitTimer) clearInterval(state.waitTimer);
@@ -2564,14 +2578,12 @@ function wireEvents() {
     }
   });
 
-  // Screen 5 Done
   document.getElementById('s5DoneBtn').addEventListener('click', () => {
     playSound('pop');
     trackEvent('finish_slashing', { slashed_count: state.mySlashedIds.size });
     goToScreen(6);
   });
 
-  // Jumpscare modal
   document.getElementById('closeJumpscareBtn').addEventListener('click', () => {
     playSound('pop');
     document.getElementById('jumpscareModal').classList.add('hidden');
@@ -2582,14 +2594,12 @@ function wireEvents() {
     if (state.finalRanking[0]) playDishJumpscareSound(state.finalRanking[0]);
   });
 
-  // Map click tracking
   document.getElementById('goToMapBtn').addEventListener('click', () => {
     state.clickedMap = true;
     trackEvent('click_go_to_map', { dish: state.selectedMapDish ? state.selectedMapDish.vi : '' });
     broadcastMyTelemetry();
   });
 
-  // Play Again (Host-only in Live mode; flush old round to DB & mint fresh analyticsSessionId)
   document.getElementById('playAgainBtn').addEventListener('click', () => {
     if (state.isLive && !isHost()) return;
     playSound('pop');
@@ -2604,6 +2614,7 @@ function wireEvents() {
       state.addedCustomDish = false;
       state.clickedMap = false;
     }
+    state.aiSuggestedDishes = null;
     state.selectedAllergies.clear();
     state.customAllergies = [];
     state.notes = '';
@@ -2619,7 +2630,6 @@ function wireEvents() {
     goToScreen(1);
   });
 
-  // Realtime Config Modal
   const rtModal = document.getElementById('realtimeConfigModal');
   document.getElementById('realtimeStatusBadge').addEventListener('click', () => {
     const creds = getSupabaseCreds();
@@ -2649,7 +2659,6 @@ function wireEvents() {
   });
 }
 
-// iOS Safari & mobile wake-up recovery
 function handleMobileWakeUp() {
   if (state.rtStatus === 'demo') return;
   if (!state.channel || state.channel.state !== 'joined') {
