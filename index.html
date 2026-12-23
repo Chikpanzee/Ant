@@ -19,7 +19,7 @@
       <div class="flex items-center gap-1.5 min-w-0">
         <button id="rerollNameBtn" type="button" title="Đổi tên foodie ngẫu nhiên" data-i18n-title="reroll_title" class="neo-pill px-3 py-1.5 text-xs flex items-center gap-1.5 truncate max-w-[175px]" style="background: var(--highlight); color: var(--ink);">
           <span id="userAvatarEmoji">🍜</span>
-          <span id="userNicknameLabel" class="truncate font-black">Phở Tái Không Hành</span>
+          <span id="userNicknameLabel" class="truncate font-black">Phở Tái Bá Khí</span>
         </button>
       </div>
 
@@ -55,9 +55,7 @@
                 <button id="realtimeStatusBadge" type="button" class="neo-pill px-2.5 py-0.5 text-[11px] bg-white hover:bg-[#E4F1C3] cursor-pointer">🟡 Connecting...</button>
               </div>
             </div>
-            <p class="mt-2.5 text-sm font-bold text-[#3D312B] leading-snug" data-i18n-html="s1_sub">
-              Hết cảnh "ăn gì cũng được" — <span class="kw-highlight">Lọc dị ứng</span>, <span class="kw-highlight">Thả món</span> rồi <span class="kw-highlight">Chém loại trừ</span> trong 60 giây!
-            </p>
+           <span class="kw-highlight">Né </span>đồ kiêng, <span class="kw-highlight">thêm </span>món thèm, <span class="kw-highlight">chém </span>món chê!
           </div>
           <div class="h-2.5 brand-gradient"></div>
         </div>
@@ -67,14 +65,14 @@
           <div class="flex items-center justify-between gap-2">
             <div class="text-sm font-black flex items-center gap-1.5">
               <span>📍</span>
-              <span data-i18n="loc_title">Vị trí tìm quán (Chủ phòng)</span>
+              <span data-i18n="loc_title">Vị trí tìm quán </span>
             </div>
             <span id="roomLocationStatusBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full border border-[#221814] bg-[#FAF6EC]">Chưa chọn</span>
           </div>
           <div id="hostLocationControls" class="space-y-2">
             <button id="shareGpsBtn" type="button" class="neo-btn w-full py-2.5 px-3 text-sm flex items-center justify-center gap-2" style="background: var(--highlight); color: var(--ink);">
               <span>🎯</span>
-              <span data-i18n="loc_gps_btn">Chia sẻ vị trí hiện tại (GPS)</span>
+              <span data-i18n="loc_gps_btn"> Chia sẻ vị trí hiện tại </span>
             </button>
             <div class="flex gap-1.5">
               <input id="manualLocationInput" type="text" data-i18n-placeholder="loc_manual_ph" class="flex-1 px-3 py-2 text-xs font-bold rounded-xl border-2 border-[#221814] bg-[#FAF6EC] focus:outline-none" placeholder="Hoặc nhập khu vực (VD: Quận 7, Bình Thạnh)..." />
@@ -82,13 +80,13 @@
             </div>
           </div>
           <p id="guestLocationHint" class="hidden text-xs font-bold text-[#5C504A]" data-i18n="loc_guest_hint">
-            Chủ phòng sẽ chia sẻ vị trí để cả nhóm mở Google Maps tìm quán gần nhất.
+            Chủ phòng chia sẻ vị trí để tìm quán gần nhất.
           </p>
         </div>
 
         <div class="text-center space-y-2.5">
           <div class="flex items-center justify-center gap-2">
-            <h2 class="text-xl font-black" id="participantCountHeading">Đã có 1 người tham gia</h2>
+            <h2 class="text-xl font-black" id="participantCountHeading"> 1 người đã tham gia</h2>
             <button id="simJoinBtn" type="button" class="neo-pill px-2.5 py-1 text-xs bg-[#FAF6EC] hover:bg-[#FFD23F]" data-i18n="sim_join">+ Thêm bạn</button>
           </div>
           <div id="participantPills" class="flex flex-wrap justify-center gap-2 px-1"></div>
@@ -97,7 +95,7 @@
         <div id="hostQrSection" class="flex flex-col items-center gap-3 pt-1">
           <div class="neo-card p-3.5 bg-white flex flex-col items-center">
             <div id="roomQrContainer" class="w-[164px] h-[164px] rounded-lg overflow-hidden flex items-center justify-center bg-white"></div>
-            <span class="mt-2 text-xs font-extrabold text-[#3D312B]" data-i18n="qr_hint">Quét QR để vào phòng cùng hội bạn</span>
+            <span class="mt-2 text-xs font-extrabold text-[#3D312B]" data-i18n="qr_hint">Quét QR để vào!</span>
           </div>
 
           <button id="copyRoomLinkBtn" type="button" class="neo-btn w-full py-3 px-4 flex items-center justify-between gap-2 text-sm" style="background: var(--highlight); color: var(--ink);">
@@ -111,17 +109,17 @@
             <img src="./assets/chimpanzee.gif" alt="Waiting for more people" class="w-20 h-20 object-contain" />
           </div>
           <div class="text-xl font-black leading-tight" style="color: var(--ink);" data-i18n="s1_waiting_more">Đang chờ thêm người tham gia...</div>
-          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s1_waiting_more_sub">Rủ thêm hội bạn quét mã QR trên màn hình Chủ phòng nhé!</p>
+          <p class="text-xs font-bold text-[#5C504A]" data-i18n="s1_waiting_more_sub">Rủ thêm bạn quét mã QR trên màn nhé!</p>
         </div>
       </div>
 
       <div class="pt-2">
         <button id="startRoomBtn" type="button" class="neo-btn w-full py-4 text-lg text-white flex items-center justify-center gap-2" style="background: var(--accent);">
-          <span data-i18n="s1_start">Đủ người rồi — Bắt đầu!</span>
+          <span data-i18n="s1_start">Đông đủ rồi, vào nhé!</span>
           <span>🚀</span>
         </button>
         <div id="guestWaitingHostBanner" class="hidden neo-card-sm w-full py-4 px-4 text-center text-base font-black bg-[#FAF6EC] text-[#3D312B]">
-          ⏳ <span data-i18n="s1_wait_host">Đang chờ chủ phòng (Host) bấm Bắt đầu...</span>
+          ⏳ <span data-i18n="s1_wait_host">Đang chờ chủ phòng bắt đầu...</span>
         </div>
       </div>
     </section>
@@ -266,7 +264,7 @@
 
       <div class="pt-2">
         <button id="s5DoneBtn" type="button" class="neo-btn w-full py-4 text-lg text-white flex items-center justify-center gap-2" style="background: var(--primary);">
-          <span data-i18n="s5_done">Chém xong — Chốt!</span><span>⚔️</span>
+          <span data-i18n="s5_done">Chém xong - Chốt!</span><span>⚔️</span>
         </button>
       </div>
     </section>
@@ -279,7 +277,7 @@
         </div>
         <div class="space-y-1.5">
           <h2 class="text-2xl font-black" id="s6CounterText">1 / 4 người đã chém xong</h2>
-          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s6_sub">Đang tính HP còn lại — tự mở kết quả khi đủ người!</p>
+          <p class="text-sm font-bold text-[#4A3F3A]" data-i18n="s6_sub">Đang tính HP còn lại - tự mở kết quả khi đủ người!</p>
         </div>
         <div class="w-full h-4 rounded-full border-2 border-[#221814] bg-white overflow-hidden">
           <div id="s6ProgressBar" class="h-full brand-gradient transition-all duration-500" style="width: 25%;"></div>
