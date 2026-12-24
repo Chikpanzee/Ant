@@ -243,20 +243,30 @@ const URL_ROOM = getRoomInfoFromUrl();
 
 function loadRoomSession(roomCode, fromUrl) {
   const key = 'ant_v8_sess_' + roomCode;
+  const TTL_MS = 3 * 60 * 60 * 1000;
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.clientId) return parsed;
+      const isFresh = !parsed.savedAt || (Date.now() - parsed.savedAt) < TTL_MS;
+      if (parsed && parsed.clientId && isFresh) {
+        try { sessionStorage.setItem(key, raw); } catch (e) {}
+        return parsed;
+      }
     }
   } catch (e) {}
   const fresh = {
     clientId: 'u_' + Math.random().toString(36).slice(2, 10),
     joinedAt: Date.now(),
     isCreator: !fromUrl,
-    me: null
+    me: null,
+    savedAt: Date.now()
   };
-  try { sessionStorage.setItem(key, JSON.stringify(fresh)); } catch (e) {}
+  try {
+    const serialized = JSON.stringify(fresh);
+    sessionStorage.setItem(key, serialized);
+    localStorage.setItem(key, serialized);
+  } catch (e) {}
   if (!fromUrl && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
     try {
       const newUrl = window.location.pathname + '?room=' + encodeURIComponent(roomCode);
@@ -420,13 +430,94 @@ function recordLeastSlashedDishes(ranking) {
 
 function saveRoomSession() {
   try {
-    sessionStorage.setItem('ant_v8_sess_' + state.roomCode, JSON.stringify({
+    const dishSubsCompact = {};
+    Object.keys(state.liveDishSubmissions || {}).forEach(cid => {
+      dishSubsCompact[cid] = serializeDishesForBroadcast(state.liveDishSubmissions[cid] || []);
+    });
+    const snapshot = {
       clientId: state.clientId,
       joinedAt: state.joinedAt,
       isCreator: state.isCreator,
-      me: state.me ? { emoji: state.me.emoji, vi: state.me.vi, en: state.me.en } : null
-    }));
+      me: state.me ? { emoji: state.me.emoji, vi: state.me.vi, en: state.me.en } : null,
+      currentScreen: state.currentScreen,
+      roundId: state.roundId,
+      hostId: state.hostId,
+      hostLocation: state.hostLocation,
+      gameParticipants: state.gameParticipants || [],
+      selectedAllergies: Array.from(state.selectedAllergies || []),
+      customAllergies: state.customAllergies || [],
+      notes: state.notes || '',
+      myAddedDishes: serializeDishesForBroadcast(state.myAddedDishes || []),
+      poolDishes: serializeDishesForBroadcast(state.poolDishes || []),
+      mySlashedIds: Array.from(state.mySlashedIds || []),
+      finalRanking: serializeRankingForBroadcast(state.finalRanking || []),
+      liveDishSubmissions: dishSubsCompact,
+      liveSlashSubmissions: state.liveSlashSubmissions || {},
+      liveDishReadyIds: state.liveDishReadyIds || [],
+      liveSlashReadyIds: state.liveSlashReadyIds || [],
+      lastHostPhase: state.lastHostPhase,
+      lastHostPayload: state.lastHostPayload,
+      savedAt: Date.now()
+    };
+    const serialized = JSON.stringify(snapshot);
+    const key = 'ant_v8_sess_' + state.roomCode;
+    sessionStorage.setItem(key, serialized);
+    localStorage.setItem(key, serialized);
   } catch (e) {}
+}
+
+function restoreRoomSnapshotIfAny() {
+  if (!ROOM_SESSION || !ROOM_SESSION.roundId || !ROOM_SESSION.currentScreen || ROOM_SESSION.currentScreen < 2) {
+    return false;
+  }
+  state.roundId = ROOM_SESSION.roundId;
+  state.hostId = ROOM_SESSION.hostId || null;
+  if (ROOM_SESSION.hostLocation) state.hostLocation = ROOM_SESSION.hostLocation;
+  if (Array.isArray(ROOM_SESSION.gameParticipants) && ROOM_SESSION.gameParticipants.length > 0) {
+    state.gameParticipants = ROOM_SESSION.gameParticipants.map(p => ({ ...p, isMe: p.id === state.clientId }));
+  }
+  if (Array.isArray(ROOM_SESSION.selectedAllergies)) {
+    state.selectedAllergies = new Set(ROOM_SESSION.selectedAllergies);
+  }
+  if (Array.isArray(ROOM_SESSION.customAllergies)) {
+    state.customAllergies = ROOM_SESSION.customAllergies;
+  }
+  if (typeof ROOM_SESSION.notes === 'string') {
+    state.notes = ROOM_SESSION.notes;
+    const notesEl = document.getElementById('dietaryNotesInput');
+    if (notesEl) notesEl.value = state.notes;
+  }
+  if (Array.isArray(ROOM_SESSION.myAddedDishes)) {
+    state.myAddedDishes = hydrateDishesFromBroadcast(ROOM_SESSION.myAddedDishes);
+  }
+  if (Array.isArray(ROOM_SESSION.poolDishes)) {
+    state.poolDishes = hydrateDishesFromBroadcast(ROOM_SESSION.poolDishes);
+  }
+  if (Array.isArray(ROOM_SESSION.mySlashedIds)) {
+    state.mySlashedIds = new Set(ROOM_SESSION.mySlashedIds);
+  }
+  if (Array.isArray(ROOM_SESSION.finalRanking) && ROOM_SESSION.finalRanking.length > 0) {
+    state.finalRanking = hydrateRankingFromBroadcast(ROOM_SESSION.finalRanking);
+    state.selectedMapDish = state.finalRanking[0] || null;
+  }
+  if (ROOM_SESSION.liveDishSubmissions && typeof ROOM_SESSION.liveDishSubmissions === 'object') {
+    const restored = {};
+    Object.keys(ROOM_SESSION.liveDishSubmissions).forEach(cid => {
+      restored[cid] = hydrateDishesFromBroadcast(ROOM_SESSION.liveDishSubmissions[cid]);
+    });
+    state.liveDishSubmissions = restored;
+  }
+  if (ROOM_SESSION.liveSlashSubmissions && typeof ROOM_SESSION.liveSlashSubmissions === 'object') {
+    state.liveSlashSubmissions = ROOM_SESSION.liveSlashSubmissions;
+  }
+  if (Array.isArray(ROOM_SESSION.liveDishReadyIds)) state.liveDishReadyIds = ROOM_SESSION.liveDishReadyIds;
+  if (Array.isArray(ROOM_SESSION.liveSlashReadyIds)) state.liveSlashReadyIds = ROOM_SESSION.liveSlashReadyIds;
+  if (ROOM_SESSION.lastHostPhase) state.lastHostPhase = ROOM_SESSION.lastHostPhase;
+  if (ROOM_SESSION.lastHostPayload) state.lastHostPayload = ROOM_SESSION.lastHostPayload;
+
+  const targetScreen = Math.min(7, Math.max(2, Number(ROOM_SESSION.currentScreen) || 2));
+  goToScreen(targetScreen);
+  return true;
 }
 
 function trackMyPresence() {
@@ -1074,7 +1165,7 @@ function syncPresenceParticipants() {
     }
   });
 
-  const GRACE_MS = 25000;
+  const GRACE_MS = 120000;
   const list = [];
   Object.keys(state.presenceGraceMap).forEach(pid => {
     const entry = state.presenceGraceMap[pid];
@@ -1139,19 +1230,23 @@ function disconnectSupabase(switchToDemo = false) {
 }
 
 function hostCheckAndAdvance(phaseScreen) {
-  if (!state.isLive || !isHost()) return;
+  if (!state.isLive) return;
   const roster = getActiveRoster();
   const total = Math.max(1, roster.length);
+  const hostNow = isHost();
+  const delayMs = hostNow ? 300 : 650;
 
   if (phaseScreen === 4) {
     const readyIds = Object.keys(state.liveDishSubmissions);
-    state.liveDishReadyIds = readyIds;
-    broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 4, readyIds });
-    const doneCount = roster.filter(p => readyIds.includes(p.id)).length;
-    if (doneCount >= total && state.currentScreen <= 4) {
+    state.liveDishReadyIds = Array.from(new Set([...(state.liveDishReadyIds || []), ...readyIds]));
+    if (hostNow) {
+      broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 4, readyIds: state.liveDishReadyIds });
+    }
+    const doneWithData = roster.filter(p => readyIds.includes(p.id)).length;
+    if (doneWithData >= total && state.currentScreen === 4) {
       clearTimeout(state._liveAdvanceTimeout);
       state._liveAdvanceTimeout = setTimeout(() => {
-        if (!isHost() || state.currentScreen > 4) return;
+        if (state.currentScreen !== 4) return;
         buildAggregatedDishPool();
         const payload = {
           roundId: state.roundId,
@@ -1159,18 +1254,25 @@ function hostCheckAndAdvance(phaseScreen) {
         };
         state.lastHostPhase = 'phase_slash';
         state.lastHostPayload = payload;
+        saveRoomSession();
         broadcastRoomEvent('phase_slash', payload);
-      }, 350);
+        if (state.currentScreen === 4) {
+          playSound('pop');
+          goToScreen(5);
+        }
+      }, delayMs);
     }
   } else if (phaseScreen === 6) {
     const readyIds = Object.keys(state.liveSlashSubmissions);
-    state.liveSlashReadyIds = readyIds;
-    broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 6, readyIds });
-    const doneCount = roster.filter(p => readyIds.includes(p.id)).length;
-    if (doneCount >= total && state.currentScreen <= 6) {
+    state.liveSlashReadyIds = Array.from(new Set([...(state.liveSlashReadyIds || []), ...readyIds]));
+    if (hostNow) {
+      broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 6, readyIds: state.liveSlashReadyIds });
+    }
+    const doneWithData = roster.filter(p => readyIds.includes(p.id)).length;
+    if (doneWithData >= total && state.currentScreen === 6) {
       clearTimeout(state._liveAdvanceTimeout);
       state._liveAdvanceTimeout = setTimeout(() => {
-        if (!isHost() || state.currentScreen > 6) return;
+        if (state.currentScreen !== 6) return;
         computeFinalRanking();
         const payload = {
           roundId: state.roundId,
@@ -1178,8 +1280,12 @@ function hostCheckAndAdvance(phaseScreen) {
         };
         state.lastHostPhase = 'phase_results';
         state.lastHostPayload = payload;
+        saveRoomSession();
         broadcastRoomEvent('phase_results', payload);
-      }, 350);
+        if (state.currentScreen === 6) {
+          goToScreen(7);
+        }
+      }, delayMs);
     }
   }
 }
@@ -1253,7 +1359,8 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (!state.liveDishReadyIds.includes(payload.clientId)) {
         state.liveDishReadyIds.push(payload.clientId);
       }
-      if (isHost()) hostCheckAndAdvance(4);
+      saveRoomSession();
+      hostCheckAndAdvance(4);
       if (state.currentScreen === 4) {
         if (!alreadyHad) playSound('pop');
         refreshLiveWaitingUI(4);
@@ -1268,7 +1375,8 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (!state.liveSlashReadyIds.includes(payload.clientId)) {
         state.liveSlashReadyIds.push(payload.clientId);
       }
-      if (isHost()) hostCheckAndAdvance(6);
+      saveRoomSession();
+      hostCheckAndAdvance(6);
       if (state.currentScreen === 6) {
         if (!alreadyHad) playSound('pop');
         refreshLiveWaitingUI(6);
@@ -1291,6 +1399,8 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (state.currentScreen >= 5) return;
       state.poolDishes = hydrateDishesFromBroadcast(payload.poolDishes);
       state.mySlashedIds = new Set();
+      state.lastHostPhase = 'phase_slash';
+      state.lastHostPayload = payload;
       playSound('pop');
       goToScreen(5);
     });
@@ -1300,25 +1410,51 @@ function connectSupabaseRealtime(customUrl, customKey) {
       if (state.currentScreen >= 7) return;
       state.finalRanking = hydrateRankingFromBroadcast(payload.finalRanking);
       state.selectedMapDish = state.finalRanking[0] || null;
+      state.lastHostPhase = 'phase_results';
+      state.lastHostPayload = payload;
       recordLeastSlashedDishes(state.finalRanking);
       goToScreen(7);
     });
 
     ch.on('broadcast', { event: 'sync_request' }, ({ payload }) => {
-      if (!isSameRoom(payload) || !isHost()) return;
+      if (!isSameRoom(payload)) return;
       if (payload && payload.senderId === state.clientId) return;
-      if (state.hostLocation) broadcastRoomEvent('host_location', { location: state.hostLocation });
-      if (Object.keys(state.popularDishes || {}).length > 0) {
-        broadcastRoomEvent('popular_dishes_sync', { popularDishes: getCompactPopularDishesForSync() });
-      }
-      if (state.roundId && state.lastHostPhase && state.lastHostPayload) {
-        broadcastRoomEvent(state.lastHostPhase, state.lastHostPayload);
-        if (state.currentScreen === 4 && state.liveDishReadyIds.length > 0) {
-          broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 4, readyIds: state.liveDishReadyIds });
-        } else if (state.currentScreen === 6 && state.liveSlashReadyIds.length > 0) {
-          broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 6, readyIds: state.liveSlashReadyIds });
+      const hostNow = isHost();
+      if (!hostNow && !state.roundId) return;
+      const respond = () => {
+        if (state.hostLocation) broadcastRoomEvent('host_location', { location: state.hostLocation });
+        if (hostNow && Object.keys(state.popularDishes || {}).length > 0) {
+          broadcastRoomEvent('popular_dishes_sync', { popularDishes: getCompactPopularDishesForSync() });
         }
-      }
+        if (state.roundId) {
+          broadcastRoomEvent('start_game', {
+            roundId: state.roundId,
+            hostId: state.hostId,
+            hostLocation: state.hostLocation,
+            roster: getActiveRoster().map(p => ({
+              id: p.id, emoji: p.emoji, vi: p.vi, en: p.en, joinedAt: p.joinedAt, isCreator: p.isCreator
+            }))
+          });
+          if (state.lastHostPhase && state.lastHostPayload) {
+            broadcastRoomEvent(state.lastHostPhase, state.lastHostPayload);
+          }
+          if (state.currentScreen === 4) {
+            const mySerialized = serializeDishesForBroadcast(state.myAddedDishes);
+            broadcastRoomEvent('submit_dishes', { roundId: state.roundId, clientId: state.clientId, dishes: mySerialized });
+            if (state.liveDishReadyIds.length > 0) {
+              broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 4, readyIds: state.liveDishReadyIds });
+            }
+          } else if (state.currentScreen === 6) {
+            const mySlashes = Array.from(state.mySlashedIds);
+            broadcastRoomEvent('submit_slashes', { roundId: state.roundId, clientId: state.clientId, slashedIds: mySlashes });
+            if (state.liveSlashReadyIds.length > 0) {
+              broadcastRoomEvent('progress_sync', { roundId: state.roundId, phase: 6, readyIds: state.liveSlashReadyIds });
+            }
+          }
+        }
+      };
+      if (hostNow) respond();
+      else setTimeout(respond, 120 + Math.floor(Math.random() * 200));
     });
 
     ch.on('broadcast', { event: 'popular_dishes_sync' }, ({ payload }) => {
@@ -1367,8 +1503,15 @@ function connectSupabaseRealtime(customUrl, customKey) {
         state.rtStatus = 'live';
         updateRealtimeBadge();
         trackMyPresence();
-        if (state.roundId || !state.isCreator) {
-          broadcastRoomEvent('sync_request', { clientId: state.clientId });
+        broadcastRoomEvent('sync_request', { clientId: state.clientId });
+        if (state.currentScreen === 4 && state.roundId) {
+          const mySerialized = serializeDishesForBroadcast(state.myAddedDishes);
+          broadcastRoomEvent('submit_dishes', { roundId: state.roundId, clientId: state.clientId, dishes: mySerialized });
+          hostCheckAndAdvance(4);
+        } else if (state.currentScreen === 6 && state.roundId) {
+          const mySlashes = Array.from(state.mySlashedIds);
+          broadcastRoomEvent('submit_slashes', { roundId: state.roundId, clientId: state.clientId, slashedIds: mySlashes });
+          hostCheckAndAdvance(6);
         }
         broadcastMyTelemetry();
         trackEvent('supabase_realtime_connected', { room: state.roomCode });
@@ -1422,6 +1565,7 @@ function goToScreen(num) {
     dot.style.background = step < num ? 'var(--accent)' : (step === num ? 'var(--ink)' : '#FAF6EC');
   });
 
+  saveRoomSession();
   window.scrollTo(0, 0);
   broadcastMyTelemetry();
 
@@ -1913,7 +2057,7 @@ function refreshLiveWaitingUI(screenNum) {
     }
   }
 
-  if (state.isLive && isHost() && doneCount >= total && state.currentScreen === screenNum) {
+  if (state.isLive && doneCount >= total && state.currentScreen === screenNum) {
     hostCheckAndAdvance(screenNum);
   }
 }
@@ -1939,7 +2083,7 @@ function startWaitingRoom(screenNum) {
 
     sendMySubmission();
     refreshLiveWaitingUI(screenNum);
-    if (isHost()) hostCheckAndAdvance(screenNum);
+    hostCheckAndAdvance(screenNum);
 
     if (state.resyncTimer) clearInterval(state.resyncTimer);
     state.resyncTimer = setInterval(() => {
@@ -2661,12 +2805,21 @@ function wireEvents() {
 
 function handleMobileWakeUp() {
   if (state.rtStatus === 'demo') return;
-  if (!state.channel || state.channel.state !== 'joined') {
+  const hiddenDuration = state.lastHiddenAt ? (Date.now() - state.lastHiddenAt) : 0;
+  state.lastHiddenAt = 0;
+  if (!state.channel || state.channel.state !== 'joined' || hiddenDuration > 8000) {
     connectSupabaseRealtime();
   } else if (state.isLive) {
     trackMyPresence();
-    if (state.roundId || !state.isCreator) {
-      broadcastRoomEvent('sync_request', { clientId: state.clientId });
+    broadcastRoomEvent('sync_request', { clientId: state.clientId });
+    if (state.currentScreen === 4 && state.roundId) {
+      const mySerialized = serializeDishesForBroadcast(state.myAddedDishes);
+      broadcastRoomEvent('submit_dishes', { roundId: state.roundId, clientId: state.clientId, dishes: mySerialized });
+      hostCheckAndAdvance(4);
+    } else if (state.currentScreen === 6 && state.roundId) {
+      const mySlashes = Array.from(state.mySlashedIds);
+      broadcastRoomEvent('submit_slashes', { roundId: state.roundId, clientId: state.clientId, slashedIds: mySlashes });
+      hostCheckAndAdvance(6);
     }
   }
 }
@@ -2675,10 +2828,15 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     handleMobileWakeUp();
   } else {
+    state.lastHiddenAt = Date.now();
+    saveRoomSession();
     syncAnalyticsToSupabase(true);
   }
 });
-window.addEventListener('pagehide', () => syncAnalyticsToSupabase(true));
+window.addEventListener('pagehide', () => {
+  saveRoomSession();
+  syncAnalyticsToSupabase(true);
+});
 window.addEventListener('pageshow', (e) => { if (e.persisted) handleMobileWakeUp(); });
 window.addEventListener('online', handleMobileWakeUp);
 document.addEventListener('touchstart', () => { try { getAudioCtx(); } catch (e) {} }, { once: true, passive: true });
@@ -2688,7 +2846,9 @@ window.addEventListener('DOMContentLoaded', () => {
   initParticipants();
   wireEvents();
   applyTranslations();
-  renderScreen1();
+  if (!restoreRoomSnapshotIfAny()) {
+    renderScreen1();
+  }
   connectSupabaseRealtime();
   fetchPublicIpHash();
   loadGlobalPopularDishesFromSupabase();
