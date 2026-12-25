@@ -125,7 +125,12 @@ const I18N = {
     luna_opt: "Ăn't Pipeline",
     luna_save: 'Tiết kiệm ~88.6% chi phí token mỗi phiên Free!',
     rt_modal_desc: 'Đã gắn sẵn Supabase Project của bạn. Khi mở qua link HTTPS (GitHub Pages / Netlify), bạn bè quét QR sẽ vào chung phòng realtime.',
-    rt_connect_btn: '🟢 Kết nối Live'
+    rt_connect_btn: '🟢 Kết nối Live',
+    survey_banner: "💌 GÓP Ý CHO ĂN'T 💌",
+    survey_title: "Bạn thấy Ăn't thế nào?",
+    survey_desc: "Dành 30 giây điền form khảo sát nhỏ để tụi mình nâng cấp Ăn't xịn hơn cho lần đi ăn tới nhé!",
+    survey_cta: 'Điền form khảo sát ngay',
+    survey_later: 'Để sau nhé'
   },
   en: {
     page_title: "Ăn't — Gamify what you get to eat",
@@ -182,7 +187,12 @@ const I18N = {
     luna_opt: "Ăn't Pipeline",
     luna_save: 'Saves ~88.6% token cost per Free session!',
     rt_modal_desc: 'Your Supabase Project is pre-configured. When hosted on HTTPS (GitHub Pages / Netlify), friends scanning the QR join the same live room.',
-    rt_connect_btn: '🟢 Connect Live'
+    rt_connect_btn: '🟢 Connect Live',
+    survey_banner: "💌 FEEDBACK FOR ĂN'T 💌",
+    survey_title: "How was your Ăn't experience?",
+    survey_desc: "Take 30 seconds to fill out our quick survey so we can make Ăn't even better for your next meal!",
+    survey_cta: 'Fill Out Survey Form',
+    survey_later: 'Maybe later'
   }
 };
 
@@ -319,6 +329,8 @@ const state = {
   finalRanking: [],
   selectedMapDish: null,
   waitTimer: null,
+  surveyTimer: null,
+  surveyShownThisRound: false,
   aiSuggestedDishes: null,
   // Standalone MVP Analytics (Auto-persisted to Supabase Postgres)
   analyticsSessionId: 's_' + URL_ROOM.code + '_' + ROOM_SESSION.clientId + '_' + Date.now().toString(36),
@@ -1492,8 +1504,11 @@ function connectSupabaseRealtime(customUrl, customKey) {
       state.liveSlashReadyIds = [];
       const notesEl = document.getElementById('dietaryNotesInput');
       if (notesEl) notesEl.value = '';
+      state.surveyShownThisRound = false;
       const jModal = document.getElementById('jumpscareModal');
       if (jModal) jModal.classList.add('hidden');
+      const sModal = document.getElementById('surveyModal');
+      if (sModal) sModal.classList.add('hidden');
       if (state.currentScreen !== 1) goToScreen(1);
     });
 
@@ -1554,6 +1569,11 @@ function goToScreen(num) {
   state.currentScreen = num;
 
   if (state.waitTimer) { clearInterval(state.waitTimer); state.waitTimer = null; }
+  if (state.surveyTimer) { clearTimeout(state.surveyTimer); state.surveyTimer = null; }
+  if (num !== 7) {
+    const sModal = document.getElementById('surveyModal');
+    if (sModal) sModal.classList.add('hidden');
+  }
   if (state.resyncTimer) { clearInterval(state.resyncTimer); state.resyncTimer = null; }
 
   document.querySelectorAll('.screen-container').forEach(el => el.classList.remove('active'));
@@ -2179,77 +2199,610 @@ function buildAggregatedDishPool() {
   state.mySlashedIds = new Set();
 }
 
-function spawnSlashSparks(card) {
-  const colors = ['#FFFFFF', '#FFD23F', '#F26E38', '#D92B3A'];
-  const frag = document.createDocumentFragment();
-  const created = [];
-  for (let i = 0; i < 8; i++) {
-    const spark = document.createElement('span');
-    spark.className = 'slash-spark';
-    const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.4;
-    const dist = 32 + Math.random() * 64;
-    spark.style.setProperty('--sx', Math.round(Math.cos(angle) * dist) + 'px');
-    spark.style.setProperty('--sy', Math.round(Math.sin(angle) * dist) + 'px');
-    spark.style.background = colors[i % colors.length];
-    frag.appendChild(spark);
-    created.push(spark);
-  }
-  card.appendChild(frag);
-  setTimeout(() => created.forEach(s => s.remove()), 440);
+// =========================================================================
+// SCREEN 5 SLASH FX ENGINE (Katana Canvas Trails, Split Halves, FLIP Drop & Rainbow Juice)
+// =========================================================================
+let slashFxCanvas = null;
+let slashFxCtx = null;
+let slashFxTrails = [];
+let slashFxParticles = [];
+let slashFxRafId = null;
+
+function initSlashFxCanvas() {
+  slashFxCanvas = document.getElementById('fx-canvas');
+  if (!slashFxCanvas) return;
+  slashFxCtx = slashFxCanvas.getContext('2d');
+  resizeSlashFxCanvas();
 }
 
-// --- SCREEN 5: SLASH ARENA (NO PROPOSER NAME) ---
+function resizeSlashFxCanvas() {
+  if (!slashFxCanvas || !slashFxCtx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  slashFxCanvas.width = Math.floor(window.innerWidth * dpr);
+  slashFxCanvas.height = Math.floor(window.innerHeight * dpr);
+  slashFxCanvas.style.width = `${window.innerWidth}px`;
+  slashFxCanvas.style.height = `${window.innerHeight}px`;
+  slashFxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeSlashFxCanvas);
+
+function playKatanaSlashSound() {
+  if (!state.soundOn) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const bufferSize = Math.floor(ctx.sampleRate * 0.18);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2800, now);
+    filter.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+    filter.Q.value = 1.8;
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.28, now + 0.025);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(260, now + 0.11);
+
+    oscGain.gain.setValueAtTime(0.14, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  } catch (e) {}
+}
+
+function playSplatSound() {
+  if (!state.soundOn) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const bufferSize = Math.floor(ctx.sampleRate * 0.16);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.pow(1 - i / bufferSize, 1.8);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, now);
+    filter.frequency.exponentialRampToValueAtTime(220, now + 0.15);
+    filter.Q.value = 3.2;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.26, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.12);
+
+    oscGain.gain.setValueAtTime(0.22, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  } catch (e) {}
+}
+
+function spawnRainbowSplash() {
+  const rotation = (Math.random() * 40 - 20).toFixed(1);
+  const gradId = `rainbow-grad-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+  const splash = document.createElement('div');
+  splash.className = 'rainbow-splash-layer';
+  splash.style.setProperty('--splat-rot', `${rotation}deg`);
+
+  splash.innerHTML = `
+    <svg viewBox="0 0 260 260" class="w-full h-full overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ef4444" />
+          <stop offset="18%" stop-color="#f97316" />
+          <stop offset="36%" stop-color="#facc15" />
+          <stop offset="56%" stop-color="#22c55e" />
+          <stop offset="76%" stop-color="#3b82f6" />
+          <stop offset="100%" stop-color="#a855f7" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#${gradId})" opacity="0.92" d="
+        M130,36
+        C146,18 164,34 166,56
+        C186,44 214,48 206,74
+        C226,82 246,98 228,118
+        C248,136 236,162 214,162
+        C226,184 212,212 186,204
+        C178,228 152,238 136,216
+        C120,240 94,232 90,208
+        C66,222 40,206 52,180
+        C26,176 16,150 38,132
+        C16,112 28,84 54,84
+        C44,58 68,40 92,54
+        C102,32 118,24 130,36 Z
+      "/>
+      <circle cx="30" cy="46" r="10" fill="#ef4444" />
+      <circle cx="22" cy="64" r="5" fill="#f97316" />
+      <circle cx="228" cy="42" r="9" fill="#facc15" />
+      <circle cx="242" cy="62" r="5.5" fill="#22c55e" />
+      <circle cx="244" cy="182" r="8.5" fill="#3b82f6" />
+      <circle cx="226" cy="212" r="5" fill="#a855f7" />
+      <circle cx="36" cy="216" r="9.5" fill="#ec4899" />
+      <circle cx="18" cy="196" r="4.5" fill="#ef4444" />
+      <ellipse cx="96" cy="84" rx="7" ry="12" transform="rotate(-24 96 84)" fill="#ffffff" opacity="0.55" />
+      <ellipse cx="182" cy="112" rx="6" ry="10" transform="rotate(30 182 112)" fill="#ffffff" opacity="0.5" />
+      <ellipse cx="142" cy="192" rx="5" ry="9" transform="rotate(-10 142 192)" fill="#ffffff" opacity="0.5" />
+      <path d="M74,202 Q74,234 79,234 Q84,234 84,202 Z" fill="#ec4899" />
+      <path d="M196,188 Q196,216 200,216 Q204,216 204,188 Z" fill="#8b5cf6" />
+    </svg>
+  `;
+
+  document.body.appendChild(splash);
+  setTimeout(() => splash.remove(), 1600);
+}
+
+function getDishSliceColors(dish) {
+  const palettes = [
+    ['#ffffff', '#ffedd5', '#fdba74', '#ef4444', '#fde047'],
+    ['#ffffff', '#dcfce7', '#86efac', '#ff5e1a', '#fde047'],
+    ['#ffffff', '#fef3c7', '#fcd34d', '#ff5e1a', '#ef4444'],
+    ['#ffffff', '#ffe4e6', '#fda4af', '#fb923c', '#fde047']
+  ];
+  const key = (dish && dish.id) || 'dish';
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % palettes.length;
+  return palettes[Math.abs(h)];
+}
+
+function spawnSlashFX(rect, colors) {
+  if (!slashFxCanvas || !slashFxCtx) initSlashFxCanvas();
+  if (!slashFxCtx) return;
+
+  const startX = rect.right + 28;
+  const startY = rect.top - 14;
+  const endX = rect.left - 28;
+  const endY = rect.bottom + 14;
+
+  slashFxTrails.push({
+    startX,
+    startY,
+    endX,
+    endY,
+    progress: 0,
+    life: 1,
+    width: 18
+  });
+
+  const particleCount = 34;
+  for (let i = 0; i < particleCount; i++) {
+    const t = Math.random();
+    const x = startX + (endX - startX) * t;
+    const y = startY + (endY - startY) * t;
+
+    const angle = Math.atan2(endY - startY, endX - startX) + (Math.random() - 0.5) * 2.2;
+    const speed = 2.5 + Math.random() * 8.5;
+    const isShard = Math.random() > 0.45;
+
+    slashFxParticles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: isShard ? 5 + Math.random() * 7 : 2.5 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1,
+      decay: 0.02 + Math.random() * 0.022,
+      rotation: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.35,
+      isShard
+    });
+  }
+
+  if (!slashFxRafId) {
+    slashFxRafId = requestAnimationFrame(renderSlashFX);
+  }
+}
+
+function renderSlashFX() {
+  if (!slashFxCtx) {
+    slashFxRafId = null;
+    return;
+  }
+  slashFxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+  for (let i = slashFxTrails.length - 1; i >= 0; i--) {
+    const tr = slashFxTrails[i];
+    tr.progress = Math.min(1, tr.progress + 0.24);
+    tr.life -= 0.055;
+
+    if (tr.life <= 0) {
+      slashFxTrails.splice(i, 1);
+      continue;
+    }
+
+    const currX = tr.startX + (tr.endX - tr.startX) * tr.progress;
+    const currY = tr.startY + (tr.endY - tr.startY) * tr.progress;
+    const tailT = Math.max(0, tr.progress - 0.72 * tr.life);
+    const tailX = tr.startX + (tr.endX - tr.startX) * tailT;
+    const tailY = tr.startY + (tr.endY - tr.startY) * tailT;
+
+    slashFxCtx.save();
+    slashFxCtx.lineCap = 'round';
+
+    slashFxCtx.beginPath();
+    slashFxCtx.moveTo(tailX, tailY);
+    slashFxCtx.lineTo(currX, currY);
+    slashFxCtx.strokeStyle = `rgba(255, 94, 26, ${tr.life * 0.92})`;
+    slashFxCtx.lineWidth = tr.width * tr.life * 1.4;
+    slashFxCtx.shadowColor = '#ef4444';
+    slashFxCtx.shadowBlur = 22;
+    slashFxCtx.stroke();
+
+    slashFxCtx.beginPath();
+    slashFxCtx.moveTo(tailX, tailY);
+    slashFxCtx.lineTo(currX, currY);
+    slashFxCtx.strokeStyle = `rgba(255, 255, 255, ${tr.life})`;
+    slashFxCtx.lineWidth = Math.max(2, tr.width * tr.life * 0.42);
+    slashFxCtx.shadowColor = '#ffffff';
+    slashFxCtx.shadowBlur = 10;
+    slashFxCtx.stroke();
+
+    slashFxCtx.restore();
+  }
+
+  for (let i = slashFxParticles.length - 1; i >= 0; i--) {
+    const p = slashFxParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.24;
+    p.rotation += p.vRot;
+    p.life -= p.decay;
+
+    if (p.life <= 0) {
+      slashFxParticles.splice(i, 1);
+      continue;
+    }
+
+    slashFxCtx.save();
+    slashFxCtx.globalAlpha = Math.max(0, p.life);
+    slashFxCtx.translate(p.x, p.y);
+    slashFxCtx.rotate(p.rotation);
+    slashFxCtx.fillStyle = p.color;
+
+    if (p.isShard) {
+      slashFxCtx.beginPath();
+      slashFxCtx.moveTo(0, -p.size);
+      slashFxCtx.lineTo(p.size * 0.55, 0);
+      slashFxCtx.lineTo(0, p.size);
+      slashFxCtx.lineTo(-p.size * 0.55, 0);
+      slashFxCtx.closePath();
+      slashFxCtx.fill();
+    } else {
+      slashFxCtx.beginPath();
+      slashFxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+      slashFxCtx.fill();
+    }
+    slashFxCtx.restore();
+  }
+
+  if (slashFxTrails.length > 0 || slashFxParticles.length > 0) {
+    slashFxRafId = requestAnimationFrame(renderSlashFX);
+  } else {
+    slashFxRafId = null;
+  }
+}
+
+function flipReorderSlashCard(listEl, cardWrap, domMutationFn, options = {}) {
+  const { isDrop = false, onLand = null } = options;
+  const cards = Array.from(listEl.querySelectorAll('.dish-card-wrap'));
+
+  const firstRects = new Map();
+  cards.forEach((el) => firstRects.set(el, el.getBoundingClientRect()));
+
+  domMutationFn();
+
+  const lastRects = new Map();
+  cards.forEach((el) => lastRects.set(el, el.getBoundingClientRect()));
+
+  cards.forEach((el) => {
+    const first = firstRects.get(el);
+    const last = lastRects.get(el);
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    if (dx === 0 && dy === 0) return;
+
+    if (el === cardWrap && isDrop && typeof el.animate === 'function') {
+      el.classList.add('is-dropping');
+      const anim = el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(1.0) rotate(-1.5deg)` },
+          { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 28}px) scale(1.1) rotate(2deg)`, offset: 0.42 },
+          { transform: `translate(${dx * 0.08}px, ${dy * 0.08 - 6}px) scale(1.05) rotate(-0.8deg)`, offset: 0.85 },
+          { transform: `translate(0px, 0px) scale(0.955) rotate(-1.6deg)` }
+        ],
+        { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      anim.onfinish = () => {
+        el.classList.remove('is-dropping');
+        el.classList.remove('just-landed');
+        void el.offsetWidth;
+        el.classList.add('just-landed');
+        if (typeof onLand === 'function') onLand();
+      };
+    } else if (typeof el.animate === 'function') {
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px)` },
+          { transform: 'translate(0px, 0px)' }
+        ],
+        { duration: 420, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+      );
+    }
+  });
+
+  const selfFirst = firstRects.get(cardWrap);
+  const selfLast = lastRects.get(cardWrap);
+  if (isDrop && selfFirst && selfLast && selfFirst.left === selfLast.left && selfFirst.top === selfLast.top) {
+    if (typeof cardWrap.animate === 'function') {
+      cardWrap.classList.add('is-dropping');
+      const bounceAnim = cardWrap.animate(
+        [
+          { transform: 'scale(0.955) translateY(0px) rotate(-1.6deg)' },
+          { transform: 'scale(1.08) translateY(-18px) rotate(1.5deg)', offset: 0.45 },
+          { transform: 'scale(0.955) translateY(0px) rotate(-1.6deg)' }
+        ],
+        { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+      bounceAnim.onfinish = () => {
+        cardWrap.classList.remove('is-dropping');
+        cardWrap.classList.remove('just-landed');
+        void cardWrap.offsetWidth;
+        cardWrap.classList.add('just-landed');
+        if (typeof onLand === 'function') onLand();
+      };
+    } else if (typeof onLand === 'function') {
+      onLand();
+    }
+  }
+}
+
+function buildSlashCardHTML(dish, isEliminated) {
+  const safeId = String(dish.id).replace(/"/g, '&quot;');
+  const title = dishName(dish);
+  return `
+    <article class="dish-card-wrap ${isEliminated ? 'eliminated' : ''}" data-id="${safeId}">
+      <div class="dish-card p-4 h-full flex flex-col justify-between gap-4">
+        <div class="flash-overlay" data-flash="${safeId}"></div>
+        <div class="stamp-badge text-xl font-bold select-none">ELIMINATED</div>
+
+        <div class="flex items-center gap-4">
+          <div class="card-visual shrink-0 w-20 h-20 rounded-2xl overflow-hidden border-[3px] border-[#163020] shadow-[0_4px_0_#163020] bg-[#e8f8e5]">
+            <img src="${dish.img}" alt="${title}" class="w-full h-full object-cover" />
+          </div>
+          <div class="card-meta flex-1 min-w-0">
+            <h3 class="text-xl font-black text-[#163020] leading-tight line-clamp-2" style="font-family: 'Fredoka', 'Inter', sans-serif;">${title}</h3>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-0.5">
+          <button
+            type="button"
+            class="slash-btn flex-1 py-3 px-4 rounded-xl text-base font-bold tracking-wide inline-flex items-center justify-center gap-2"
+            data-action="slash"
+            data-id="${safeId}"
+            ${isEliminated ? 'disabled' : ''}
+          >
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
+                <path d="M13 19l6-6" />
+                <path d="M16 16l4 4" />
+                <path d="M19 21l2-2" />
+              </svg>
+              <span data-btn-label="${safeId}">${isEliminated ? 'ELIMINATED' : 'SLASH!'}</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="restore-btn ${isEliminated ? '' : 'hidden'} restore-pill-btn bg-white text-[#163020] p-3 rounded-xl relative z-30"
+            data-action="restore"
+            data-id="${safeId}"
+            title="${state.lang === 'vi' ? 'Hoàn tác' : 'Undo'}"
+            aria-label="${state.lang === 'vi' ? 'Hoàn tác' : 'Undo'}"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function slashDishCard(dishId) {
+  if (state.mySlashedIds.has(dishId)) return;
+  if (state.mySlashedIds.size >= state.poolDishes.length - 1) {
+    showToast(state.lang === 'vi' ? 'Chừa lại ít nhất 1 món để ăn chứ!' : 'Keep at least 1 dish alive!');
+    return;
+  }
+
+  const listEl = document.getElementById('slashArenaList');
+  const dish = state.poolDishes.find((d) => String(d.id) === String(dishId));
+  if (!listEl || !dish) return;
+
+  const wrap = Array.from(listEl.querySelectorAll('.dish-card-wrap')).find((el) => el.dataset.id === String(dishId));
+  if (!wrap || wrap.classList.contains('slashing')) return;
+
+  const cardEl = wrap.querySelector('.dish-card');
+  const rect = cardEl.getBoundingClientRect();
+  const flashEl = wrap.querySelector('.flash-overlay');
+  const slashBtn = wrap.querySelector('button[data-action="slash"]');
+  const btnLabel = wrap.querySelector('[data-btn-label]');
+  const restoreBtn = wrap.querySelector('button[data-action="restore"]');
+  const appShell = document.getElementById('appShell');
+
+  slashBtn.disabled = true;
+
+  // 1. Katana Whoosh + Slice SFX
+  playKatanaSlashSound();
+
+  // 2. Full-screen Canvas Katana Trail + Particle Burst
+  spawnSlashFX(rect, getDishSliceColors(dish));
+
+  // 3. Micro Screen Shake
+  if (appShell) {
+    appShell.classList.remove('shake-impact');
+    void appShell.offsetWidth;
+    appShell.classList.add('shake-impact');
+  }
+
+  // 4. Impact Flash
+  if (flashEl) {
+    flashEl.classList.remove('active');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('active');
+  }
+
+  // 5. Split-Half Clones Diagonal Slide-Apart Animation
+  const topClone = cardEl.cloneNode(true);
+  const bottomClone = cardEl.cloneNode(true);
+  topClone.classList.add('split-layer', 'split-top');
+  bottomClone.classList.add('split-layer', 'split-bottom');
+
+  cardEl.style.opacity = '0';
+  wrap.appendChild(topClone);
+  wrap.appendChild(bottomClone);
+  wrap.classList.add('slashing');
+
+  // Record slash immediately in state
+  state.mySlashedIds.add(dish.id);
+  document.getElementById('slashCountBadge').textContent = `${state.mySlashedIds.size} ⚔️`;
+  trackEvent('slash_dish', { dish: dish.vi });
+  saveRoomSession();
+
+  // 6. Snap back into Eliminated Mode with ELIMINATED stamp
+  setTimeout(() => {
+    topClone.remove();
+    bottomClone.remove();
+    cardEl.style.opacity = '1';
+    wrap.classList.remove('slashing');
+
+    if (!state.mySlashedIds.has(dish.id)) return;
+    wrap.classList.add('eliminated');
+    if (btnLabel) btnLabel.textContent = 'ELIMINATED';
+    if (restoreBtn) restoreBtn.classList.remove('hidden');
+
+    // 7. Pause briefly (~450ms) so user sees ELIMINATED stamp, then FLIP drop to bottom + Rainbow Juice splash!
+    setTimeout(() => {
+      if (!state.mySlashedIds.has(dish.id) || state.currentScreen !== 5) return;
+      flipReorderSlashCard(
+        listEl,
+        wrap,
+        () => {
+          listEl.appendChild(wrap);
+        },
+        {
+          isDrop: true,
+          onLand: () => {
+            if (state.currentScreen !== 5) return;
+            playSplatSound();
+            spawnRainbowSplash();
+          }
+        }
+      );
+    }, 450);
+  }, 460);
+}
+
+function restoreDishCard(dishId) {
+  const dish = state.poolDishes.find((d) => String(d.id) === String(dishId));
+  if (!dish || !state.mySlashedIds.has(dish.id)) return;
+
+  playSound('pop');
+  state.mySlashedIds.delete(dish.id);
+  document.getElementById('slashCountBadge').textContent = `${state.mySlashedIds.size} ⚔️`;
+  trackEvent('unslash_dish', { dish: dish.vi });
+  saveRoomSession();
+
+  const listEl = document.getElementById('slashArenaList');
+  if (!listEl) return;
+  const wrap = Array.from(listEl.querySelectorAll('.dish-card-wrap')).find((el) => el.dataset.id === String(dishId));
+  if (!wrap) return;
+
+  const slashBtn = wrap.querySelector('button[data-action="slash"]');
+  const btnLabel = wrap.querySelector('[data-btn-label]');
+  const restoreBtn = wrap.querySelector('button[data-action="restore"]');
+
+  wrap.classList.remove('eliminated', 'just-landed');
+  if (slashBtn) slashBtn.disabled = false;
+  if (btnLabel) btnLabel.textContent = 'SLASH!';
+  if (restoreBtn) restoreBtn.classList.add('hidden');
+
+  flipReorderSlashCard(listEl, wrap, () => {
+    const firstEliminated = Array.from(listEl.querySelectorAll('.dish-card-wrap')).find(
+      (el) => el !== wrap && state.mySlashedIds.has(el.dataset.id)
+    );
+    if (firstEliminated) {
+      listEl.insertBefore(wrap, firstEliminated);
+    } else {
+      listEl.prepend(wrap);
+    }
+  });
+}
+
+// --- SCREEN 5: SLASH ARENA ---
 function renderScreen5() {
+  initSlashFxCanvas();
   document.getElementById('slashCountBadge').textContent = `${state.mySlashedIds.size} ⚔️`;
   const list = document.getElementById('slashArenaList');
-  list.innerHTML = '';
+  if (!list) return;
 
-  state.poolDishes.forEach(dish => {
-    const isSlashed = state.mySlashedIds.has(dish.id);
-    const card = document.createElement('div');
-    card.className = `neo-card-sm dish-slash-card p-3 flex items-center gap-3 bg-[#FAF6EC] ${isSlashed ? 'slashed' : ''}`;
-    card.innerHTML = `
-      <div class="slash-flash"></div>
-      <div class="slash-blade"></div>
-      <div class="slash-scar"></div>
-      <img src="${dish.img}" alt="${dishName(dish)}" class="w-20 h-16 rounded-xl object-cover border-2 border-[#221814] shrink-0" />
-      <div class="flex-1 min-w-0">
-        <div class="dish-title text-base font-black leading-snug line-clamp-2">${dishName(dish)}</div>
-      </div>
-      <button type="button" class="neo-btn px-4 py-2.5 text-sm shrink-0 ${isSlashed ? 'bg-[#FAF6EC] text-[#221814]' : 'bg-[#D92B3A] text-white'}">
-        ${isSlashed ? (state.lang === 'vi' ? 'Hoàn tác' : 'Undo') : '⚔️ SLASH'}
-      </button>
-    `;
+  const alive = state.poolDishes.filter((d) => !state.mySlashedIds.has(d.id));
+  const slashed = state.poolDishes.filter((d) => state.mySlashedIds.has(d.id));
+  const ordered = [...alive, ...slashed];
 
-    const btn = card.querySelector('button');
-    btn.addEventListener('click', () => {
-      if (!isSlashed) {
-        if (state.mySlashedIds.size >= state.poolDishes.length - 1) {
-          showToast(state.lang === 'vi' ? 'Chừa lại ít nhất 1 món để ăn chứ!' : 'Keep at least 1 dish alive!');
-          return;
-        }
-        playSound('slash');
-        state.mySlashedIds.add(dish.id);
-        trackEvent('slash_dish', { dish: dish.vi });
-        spawnSlashSparks(card);
-        card.classList.add('slashing', 'shake', 'slashed');
-        btn.textContent = state.lang === 'vi' ? 'Hoàn tác' : 'Undo';
-        btn.className = 'neo-btn px-4 py-2.5 text-sm shrink-0 bg-[#FAF6EC] text-[#221814]';
-        document.getElementById('slashCountBadge').textContent = `${state.mySlashedIds.size} ⚔️`;
-        setTimeout(() => {
-          card.classList.remove('slashing', 'shake');
-          renderScreen5();
-        }, 440);
-      } else {
-        playSound('pop');
-        state.mySlashedIds.delete(dish.id);
-        trackEvent('unslash_dish', { dish: dish.vi });
-        renderScreen5();
-      }
-    });
-
-    list.appendChild(card);
-  });
+  list.innerHTML = ordered.map((dish) => buildSlashCardHTML(dish, state.mySlashedIds.has(dish.id))).join('');
 }
 
 // --- SCREEN 7: WINNER + HOST-LOCATION GOOGLE MAPS ---
@@ -2308,6 +2861,27 @@ function openJumpscarePopup() {
   if (typeof confetti === 'function') {
     confetti({ particleCount: 45, spread: 68, disableForReducedMotion: true, origin: { y: 0.55 }, colors: ['#D92B3A', '#F26E38', '#FFD23F', '#E4F1C3'] });
   }
+}
+
+function openSurveyPopup() {
+  if (state.currentScreen !== 7) return;
+  const modal = document.getElementById('surveyModal');
+  if (!modal) return;
+  state.surveyShownThisRound = true;
+  modal.classList.remove('hidden');
+  trackEvent('survey_popup_shown');
+}
+
+function scheduleSurveyPopup(delayMs = 3500) {
+  if (state.surveyShownThisRound) return;
+  clearTimeout(state.surveyTimer);
+  state.surveyTimer = setTimeout(() => {
+    if (state.currentScreen === 7 && !state.surveyShownThisRound) {
+      const jsModal = document.getElementById('jumpscareModal');
+      if (jsModal && !jsModal.classList.contains('hidden')) return;
+      openSurveyPopup();
+    }
+  }, delayMs);
 }
 
 function updateMapTarget(dish) {
@@ -2722,6 +3296,16 @@ function wireEvents() {
     }
   });
 
+  // Screen 5 Slash / Restore Card Delegation
+  document.getElementById('slashArenaList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+    if (action === 'slash') slashDishCard(id);
+    else if (action === 'restore') restoreDishCard(id);
+  });
+
   document.getElementById('s5DoneBtn').addEventListener('click', () => {
     playSound('pop');
     trackEvent('finish_slashing', { slashed_count: state.mySlashedIds.size });
@@ -2732,6 +3316,27 @@ function wireEvents() {
     playSound('pop');
     document.getElementById('jumpscareModal').classList.add('hidden');
     trackEvent('click_view_ranking');
+    scheduleSurveyPopup(3500);
+  });
+
+  const hideSurveyModal = () => {
+    playSound('pop');
+    const sModal = document.getElementById('surveyModal');
+    if (sModal) sModal.classList.add('hidden');
+  };
+  document.getElementById('closeSurveyBtn').addEventListener('click', () => {
+    trackEvent('survey_dismissed');
+    hideSurveyModal();
+  });
+  document.getElementById('closeSurveyXBtn').addEventListener('click', () => {
+    trackEvent('survey_dismissed');
+    hideSurveyModal();
+  });
+  document.getElementById('openSurveyFormBtn').addEventListener('click', () => {
+    trackEvent('survey_form_clicked');
+    broadcastMyTelemetry();
+    const sModal = document.getElementById('surveyModal');
+    if (sModal) sModal.classList.add('hidden');
   });
   document.getElementById('replayJumpscareBtn').addEventListener('click', openJumpscarePopup);
   document.getElementById('jumpscareSfxBadge').addEventListener('click', () => {
@@ -2742,6 +3347,10 @@ function wireEvents() {
     state.clickedMap = true;
     trackEvent('click_go_to_map', { dish: state.selectedMapDish ? state.selectedMapDish.vi : '' });
     broadcastMyTelemetry();
+    if (!state.surveyShownThisRound) {
+      clearTimeout(state.surveyTimer);
+      openSurveyPopup();
+    }
   });
 
   document.getElementById('playAgainBtn').addEventListener('click', () => {
@@ -2766,6 +3375,7 @@ function wireEvents() {
     state.poolDishes = [];
     state.mySlashedIds.clear();
     state.finalRanking = [];
+    state.surveyShownThisRound = false;
     document.getElementById('dietaryNotesInput').value = '';
     state.liveDishSubmissions = {};
     state.liveSlashSubmissions = {};

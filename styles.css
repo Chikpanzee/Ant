@@ -99,52 +99,279 @@ button, a, label { touch-action: manipulation; }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* Fruit Ninja Katana Slash Animation */
-.dish-slash-card { position: relative; overflow: hidden; transition: transform 0.18s ease, filter 0.25s ease, opacity 0.25s ease, background-color 0.25s ease; }
-.dish-slash-card.slashed { background-color: #E7E2D7; opacity: 0.78; }
-.dish-slash-card.slashed .dish-title { text-decoration: line-through; text-decoration-color: var(--primary); text-decoration-thickness: 3.5px; color: #6B5E58; }
-.dish-slash-card.slashed img { filter: grayscale(92%) contrast(1.15) brightness(0.85); transform: scale(0.96); transition: filter 0.25s ease, transform 0.25s ease; }
-.dish-slash-card.shake { animation: katanaRecoil 0.36s cubic-bezier(.36,.07,.19,.97) both; }
-@keyframes katanaRecoil {
-  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-  15% { transform: translate(-9px, -2px) rotate(-2.2deg) scale(1.02); }
-  38% { transform: translate(8px, 2px) rotate(2deg) scale(0.98); }
-  62% { transform: translate(-5px, -1px) rotate(-1deg); }
-  82% { transform: translate(3px, 1px) rotate(0.5deg); }
+/* =========================================================
+   Slash Arena: Katana FX, Rainbow Juice & Card Layout
+   ========================================================= */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 60;
 }
 
-.slash-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.92) 0%, rgba(255,210,63,0.45) 45%, rgba(217,43,58,0.28) 100%); pointer-events: none; opacity: 0; z-index: 18; }
-.dish-slash-card.slashing .slash-flash { animation: slashFlash 0.34s ease-out forwards; }
-@keyframes slashFlash { 0% { opacity: 0.95; } 40% { opacity: 0.45; } 100% { opacity: 0; } }
-
-.slash-blade { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; }
-.slash-blade::after {
-  content: ''; position: absolute; top: 50%; left: -20%; width: 140%; height: 8px; border-radius: 999px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 210, 63, 0.9) 18%, #FFFFFF 48%, #FFFFFF 68%, rgba(217, 43, 58, 0.95) 88%, transparent 100%);
-  box-shadow: 0 0 12px 2px var(--primary); will-change: transform, opacity;
-  transform: translateY(-50%) rotate(-13deg) scaleX(0); transform-origin: left center; opacity: 0;
+@keyframes impact-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  18% { transform: translate(-6px, 4px) rotate(-0.4deg); }
+  38% { transform: translate(6px, -4px) rotate(0.4deg); }
+  58% { transform: translate(-3px, -2px) rotate(-0.2deg); }
+  78% { transform: translate(3px, 2px) rotate(0.2deg); }
 }
-.dish-slash-card.slashing .slash-blade::after { animation: bladeSweep 0.36s cubic-bezier(0.12, 0.9, 0.2, 1) forwards; }
-@keyframes bladeSweep {
-  0% { transform: translateY(-50%) rotate(-13deg) scaleX(0); opacity: 1; }
-  45% { transform: translateY(-50%) rotate(-13deg) scaleX(1); opacity: 1; }
-  100% { transform: translateY(-50%) rotate(-13deg) scaleX(1.05); opacity: 0; }
+.shake-impact {
+  animation: impact-shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
-.slash-scar {
-  position: absolute; top: 50%; left: -6%; width: 112%; height: 5px;
-  background: linear-gradient(90deg, transparent 0%, rgba(217, 43, 58, 0.92) 12%, #D92B3A 50%, rgba(217, 43, 58, 0.92) 88%, transparent 100%);
-  clip-path: polygon(0% 50%, 10% 0%, 90% 0%, 100% 50%, 90% 100%, 10% 100%);
-  box-shadow: 0 1px 2px rgba(34, 24, 20, 0.35); transform: translateY(-50%) rotate(-13deg);
-  pointer-events: none; opacity: 0; transition: opacity 0.22s ease; z-index: 12;
+.dish-card-wrap {
+  position: relative;
+  perspective: 1000px;
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1;
 }
-.dish-slash-card.slashed .slash-scar { opacity: 0.92; }
+.dish-card-wrap.eliminated {
+  transform: scale(0.955) rotate(-1.6deg);
+}
+.dish-card-wrap:nth-child(even).eliminated {
+  transform: scale(0.955) rotate(1.6deg);
+}
 
-.slash-spark { position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; border-radius: 999px; pointer-events: none; z-index: 30; will-change: transform, opacity; animation: sparkBurst 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-@keyframes sparkBurst {
-  0% { transform: translate3d(-50%, -50%, 0) scale(1.1); opacity: 1; }
-  100% { transform: translate3d(calc(-50% + var(--sx)), calc(-50% + var(--sy)), 0) scale(0.1); opacity: 0; }
+.dish-card-wrap.is-dropping {
+  z-index: 50 !important;
+  pointer-events: none;
 }
+.dish-card-wrap.is-dropping .dish-card {
+  box-shadow: 0 22px 42px rgba(185, 28, 28, 0.38), 0 10px 0 #991b1b;
+}
+
+/* Rainbow Juice Splatter peeking up from bottom edge */
+.rainbow-splash-layer {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: clamp(920px, 144vw, 1640px);
+  height: clamp(920px, 144vw, 1640px);
+  pointer-events: none;
+  z-index: 45;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: rainbow-splat-pop 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rainbow-splat-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 90%) scale(0.28) rotate(var(--splat-rot, 0deg));
+  }
+  14% {
+    opacity: 0.96;
+    transform: translate(-50%, 73%) scale(1.12) rotate(var(--splat-rot, 0deg));
+  }
+  28% {
+    opacity: 0.94;
+    transform: translate(-50%, 75%) scale(1.0) rotate(var(--splat-rot, 0deg));
+  }
+  72% {
+    opacity: 0.86;
+    transform: translate(-50%, 75%) scale(1.02) rotate(var(--splat-rot, 0deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 79%) scale(1.06) rotate(var(--splat-rot, 0deg));
+  }
+}
+
+@keyframes land-thud {
+  0% { transform: scale(1.08) translateY(-10px) rotate(0deg); }
+  45% { transform: scale(0.92) translateY(5px) rotate(-1.5deg); }
+  75% { transform: scale(0.98) translateY(-2px) rotate(-1.1deg); }
+  100% { transform: scale(0.955) translateY(0) rotate(-1.6deg); }
+}
+.dish-card-wrap.just-landed {
+  animation: land-thud 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dish-card {
+  position: relative;
+  background: #ffffff;
+  border: 3px solid #163020;
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 0 #163020, 0 18px 28px rgba(22, 48, 32, 0.12);
+  overflow: hidden;
+  transition:
+    background-color 0.32s ease,
+    border-color 0.32s ease,
+    box-shadow 0.32s ease,
+    filter 0.32s ease,
+    transform 0.2s ease;
+}
+
+.dish-card-wrap:not(.eliminated):not(.slashing):hover .dish-card {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 0 #163020, 0 24px 36px rgba(22, 48, 32, 0.16);
+}
+
+.flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,230,200,0.9));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  border-radius: 1.35rem;
+}
+.flash-overlay.active {
+  animation: card-flash 0.24s ease-out forwards;
+}
+@keyframes card-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+.split-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.split-top {
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 0 86%);
+}
+.split-bottom {
+  clip-path: polygon(0 86%, 100% 24%, 100% 100%, 0 100%);
+}
+
+@keyframes split-slide-top {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(-18px, -16px) rotate(-3.5deg); }
+  65% { transform: translate(-22px, -18px) rotate(-4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes split-slide-bottom {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(18px, 16px) rotate(3.5deg); }
+  65% { transform: translate(22px, 18px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.dish-card-wrap.slashing .split-top {
+  animation: split-slide-top 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.dish-card-wrap.slashing .split-bottom {
+  animation: split-slide-bottom 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dish-card-wrap.eliminated .dish-card {
+  background-color: #fee2e2;
+  border-color: #ef4444;
+  box-shadow: 0 5px 0 #b91c1c, 0 10px 20px rgba(239, 68, 68, 0.22);
+}
+.dish-card-wrap.eliminated .card-visual,
+.dish-card-wrap.eliminated .card-meta {
+  filter: grayscale(0.92) opacity(0.55);
+  transition: filter 0.35s ease;
+}
+
+.stamp-badge {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(2.4) rotate(-14deg);
+  opacity: 0;
+  z-index: 24;
+  pointer-events: none;
+  font-family: 'Fredoka', 'Inter', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 4px solid #dc2626;
+  color: #dc2626;
+  background: rgba(254, 226, 226, 0.94);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+  padding: 0.3rem 0.95rem;
+  border-radius: 0.75rem;
+  white-space: nowrap;
+}
+.dish-card-wrap.eliminated .stamp-badge {
+  animation: stamp-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) 0.14s forwards;
+}
+@keyframes stamp-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4) rotate(-22deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.92) rotate(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-12deg);
+  }
+}
+
+.slash-btn {
+  position: relative;
+  overflow: hidden;
+  background: #ff5e1a;
+  color: #ffffff;
+  border: 3px solid #163020;
+  box-shadow: 0 4px 0 #163020;
+  font-family: 'Fredoka', 'Inter', sans-serif;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.25s ease, border-color 0.25s ease;
+  z-index: 26;
+  cursor: pointer;
+}
+.slash-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fde047 0%, #ef4444 70%);
+  transform: translate(-50%, -50%);
+  transition: width 0.42s ease, height 0.42s ease, opacity 0.3s ease;
+  opacity: 0.9;
+  z-index: 0;
+}
+.slash-btn:not(:disabled):hover::before,
+.slash-btn:not(:disabled):active::before {
+  width: 320px;
+  height: 320px;
+}
+.slash-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #163020;
+}
+.slash-btn:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #163020;
+}
+.slash-btn > span {
+  position: relative;
+  z-index: 1;
+}
+.slash-btn:disabled {
+  background: #fca5a5;
+  color: #7f1d1d;
+  border-color: #991b1b;
+  box-shadow: 0 2px 0 #991b1b;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+.slash-btn:disabled::before {
+  display: none;
+}
+
+.restore-pill-btn {
+  border: 2.5px solid #163020;
+  box-shadow: 0 3px 0 #163020;
+  font-family: 'Fredoka', 'Inter', sans-serif;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  cursor: pointer;
+}
+.restore-pill-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 #163020; }
+.restore-pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #163020; }
 
 @keyframes jumpscarePop {
   0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }

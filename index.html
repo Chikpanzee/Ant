@@ -9,10 +9,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=15" />
 </head>
 <body data-theme="brioche">
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <div class="phone-shell" id="appShell">
     <header class="sticky top-0 z-40 px-3 pt-2.5 pb-2 flex items-center justify-between gap-1.5" style="background: #E4F1C3; border-bottom: 2.5px solid var(--ink);">
@@ -259,7 +260,7 @@
           </div>
           <span id="slashCountBadge" class="neo-pill px-3 py-1.5 text-sm bg-white shrink-0">0 ⚔️</span>
         </div>
-        <div id="slashArenaList" class="space-y-2.5"></div>
+        <div id="slashArenaList" class="grid grid-cols-1 gap-4"></div>
       </div>
 
       <div class="pt-2">
@@ -355,6 +356,35 @@
       </div>
     </div>
 
+    <!-- SURVEY FEEDBACK POP-UP MODAL -->
+    <div id="surveyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(24, 20, 18, 0.85);">
+      <div class="neo-card w-full max-w-[380px] overflow-hidden bg-[#FAF6EC] jumpscare-anim">
+        <div class="py-2.5 px-4 brand-gradient text-center flex items-center justify-between">
+          <span class="w-6"></span>
+          <span class="text-xs font-black uppercase tracking-widest text-white" data-i18n="survey_banner">💌 GÓP Ý CHO ĂN'T 💌</span>
+          <button id="closeSurveyXBtn" type="button" aria-label="Close" class="w-6 h-6 rounded-full bg-white/90 text-[#221814] font-black text-xs flex items-center justify-center">×</button>
+        </div>
+        <div class="p-5 text-center space-y-4">
+          <div class="text-4xl leading-none">📝✨</div>
+          <div class="space-y-1.5">
+            <h2 class="text-2xl font-black leading-tight" style="color: var(--ink);" data-i18n="survey_title">Bạn thấy Ăn't thế nào?</h2>
+            <p class="text-sm font-bold text-[#4A3F3A] leading-snug" data-i18n="survey_desc">
+              Dành 30 giây điền form khảo sát nhỏ để tụi mình nâng cấp Ăn't xịn hơn cho lần đi ăn tới nhé!
+            </p>
+          </div>
+          <div class="space-y-2.5 pt-1">
+            <a id="openSurveyFormBtn" href="https://docs.google.com/forms/d/e/1FAIpQLSdb7khucUGJJ5_45CJCSMMk213c_RiO5T8AkFskssJFQppQrw/viewform" target="_blank" rel="noopener noreferrer" class="neo-btn w-full py-3.5 px-4 text-base text-white flex items-center justify-center gap-2" style="background: var(--primary);">
+              <span>🚀</span>
+              <span data-i18n="survey_cta">Điền form khảo sát ngay</span>
+            </a>
+            <button id="closeSurveyBtn" type="button" class="neo-btn w-full py-2.5 text-sm bg-white text-[#4A3F3A]" data-i18n="survey_later">
+              Để sau nhé
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- SUPABASE CONFIG MODAL -->
     <div id="realtimeConfigModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
       <div class="neo-card w-full max-w-[390px] p-4 space-y-3 bg-[#FAF6EC]">
@@ -385,6 +415,6 @@
     <div id="toastBar" class="toast-bar">Copied!</div>
   </div>
 
-  <script src="./app.js?v=13"></script>
+  <script src="./app.js?v=15"></script>
 </body>
 </html>
